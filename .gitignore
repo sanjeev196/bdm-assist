@@ -12,3 +12,8 @@ dist/
 build/
 data/reports/
 
+.runtime/
+*.pem
+*.key
+*.db-*
+.coverage

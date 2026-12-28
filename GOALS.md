@@ -1,5 +1,5 @@
 # BDM Assist roadmap
-Build a BDM-first tool for outlet prioritization, weekly beats, guided visits and follow-ups. TASK.md is reserved for the original assignment and is currently empty. MASTER-PROMPT.md supplies the available implementation requirements.
+Build a BDM-first tool for outlet prioritization, weekly beats, guided visits and follow-ups. TASK.md contains the original assignment. MASTER-PROMPT.md supplies the available implementation requirements.
 
 | Milestone | Status | Acceptance |
 |---|---|---|
@@ -10,11 +10,12 @@ Build a BDM-first tool for outlet prioritization, weekly beats, guided visits an
 | 5 Trust and data quality | Pending | Audited corrections, GPS evidence with graceful fallback, retailer confirmation meeting the criteria below |
 | 6 Integration and delivery | Pending | End-to-end verification, responsive UI, deployment and demo instructions. Add management visibility if feasible |
 
-Current focus is Milestone 1. Frontend, scoring and all visit workflows are deferred. Native apps, paid APIs and advanced routing are excluded. Prioritize a reliable BDM workflow ahead of management visibility.
+Milestone 1 inspection and parser tests are complete. Import, reporting and API verification are pending. Frontend, scoring and all visit workflows are deferred. Native apps, paid APIs and advanced routing are excluded. Prioritize a reliable BDM workflow ahead of management visibility.
 
 ## Milestone 5 retailer confirmation
 - Target an under-30-second visit-specific page. Allow the retailer to confirm or dispute physical presence, acknowledge the visit purpose, select the topics actually discussed, and confirm or dispute each agreed commitment and follow-up date.
 - Maintain independent physical visit and discussion verification states. Support pending, confirmed, disputed and unavailable states. Keep visit completion independent of confirmation. Missing confirmation carries no automatic fraud implication.
 - Allowlist retailer-facing fields throughout the API and page. Exclude internal observations, priority scores, risk classifications, confidential assessments, management remarks and other outlets' information.
 - Use a unique, expiring, visit-specific and single-use MVP token. Test expired and replayed submissions, confidentiality, and optional completion. Production needs independent delivery through a trusted retailer communication channel and appropriate authentication. Generating a link alone does not establish independent delivery.
+
 

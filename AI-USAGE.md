@@ -1,3 +1,3 @@
 # AI usage and validation
-Codex inspected the workspace, counted CSV rows and created the initial handover files from the supplied master prompt. The user owns validation of business rules, prioritization and field workflows. Human validation and application tests have yet to be recorded. No AI mistakes have been identified so far.
-
+OpenAI Codex prepared the handover, inspected the supplied data, configured local Python and wrote deterministic parsers and tests. The earlier AI handover incorrectly described TASK.md as empty for this checkout. Reading the file and checking git log showed the assignment and initial commit were present. Codex also initially created a virtual environment linked to WindowsApps. Running python -V inside the sandbox failed. A project-local managed interpreter fixed this and four parser tests passed.
+Human review remains necessary for territory aliases, credit interpretation, future ranking and field workflows.
