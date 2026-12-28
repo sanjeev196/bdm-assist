@@ -37,3 +37,5 @@ def test_plans(tmp_path):
         assert row["day"] == "2027-01-03" and row["status"] == "planned"
         assert c.delete(url+key).status_code == 204
         assert c.get(url+week).json() == []
+        other_day, = c.get(url+"?start=2027-01-04&end=2027-01-04").json()
+        assert c.patch(url+"/"+other_day["id"], json={"day":"2027-01-03"}).status_code == 200

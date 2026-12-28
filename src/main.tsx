@@ -1,3 +1,5 @@
+import { Actions, Today, Field, Desk, Work, statusText } from "./work";
+import { ListChecks } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -55,6 +57,47 @@ const month = (m: string) =>
   });
 const money = (v: number | null) =>
   v === null ? "No record" : "₹" + v.toLocaleString("en-IN");
+const friendly = (s: string) =>
+  (
+    ({
+      "At risk": "Billing declining",
+      Growing: "Purchases growing",
+      "High-value active": "Key customer",
+      "Stable active": "Regular buyer",
+      "Reactivation opportunity": "Win back customer",
+      "No observed billing": "No purchases recorded",
+      "Review history": "Needs further review",
+      value: "Total purchases",
+      code: "Outlet code",
+      name: "Outlet name",
+      priority: "Priority",
+      "shared GPS": "Nearby outlets share this location",
+      "missing GPS": "Location missing",
+      "missing Phone": "Phone missing",
+      "invalid Phone": "Check phone number",
+      "missing credit": "Payment terms unavailable",
+      "missing Status": "Registered status missing",
+      "missing Outlet Name": "Outlet name missing",
+      "Review master status against observed billing":
+        "Registered status and billing differ. Check the account.",
+      "Missing months contribute zero to observed averages":
+        "Some months have no records. Averages include those months.",
+      "Insufficient history for trend scoring":
+        "Too few records to rank the trend",
+      "Recorded visits outside inferred assignment":
+        "Another BDM has visited this outlet",
+      "No dated visit evidence": "No visit date on file",
+      "missing observation": "Comparison unavailable",
+      "new or resumed": "Purchases started or resumed",
+      "no activity": "Both months recorded zero",
+    }) as Record<string, string>
+  )[s] || s;
+const shortMoney = (v: number) =>
+  v >= 1e7
+    ? "₹" + (v / 1e7).toFixed(2) + " crore"
+    : v >= 1e5
+      ? "₹" + (v / 1e5).toFixed(2) + " lakh"
+      : money(v);
 const route = () => location.hash.slice(1) || "home";
 function State({ q }: { q: { error?: string; retry: () => void } }) {
   return q.error ? (
@@ -89,10 +132,11 @@ function App() {
     return (
       <main className="picker">
         <Brand />
-        <h1>Choose your territory</h1>
+        <h1>Choose a BDM</h1>
         <p>
           {id ? "Unknown BDM. Choose again. " : ""}Demo profiles · Select a BDM
-          to view their week.
+          to see visits and actions. Territory suggestions are based on outlet
+          towns.
         </p>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {managers.data.map((m) => (
@@ -123,7 +167,7 @@ function App() {
     />
   );
 }
-type Edit = { item: Card | Plan; remove?: boolean };
+type Edit = { item: Card | Plan; again?: boolean; remove?: boolean };
 type Add = (item: Card) => void;
 function Workspace({
   me,
@@ -137,7 +181,7 @@ function Workspace({
   const [page, setPage] = useState(route);
   const [today, setToday] = useState(now);
   const [day, setDay] = useState<string>(
-    () => (page === "beat" && sessionStorage[me.code]) || now(),
+    () => (page !== "home" && sessionStorage[me.code]) || now(),
   );
   useEffect(() => {
     sessionStorage[me.code] = day;
@@ -151,9 +195,22 @@ function Workspace({
   const plans = useApi<Plan[]>(
     base + "/plans?start=" + start + "&end=" + days[6],
   );
-  const [screen, code] = page.split("/");
+  const [screen, code, planId] = page.split("/");
+  const work = useApi<Work>(base + "/work");
+  const desk = work.data
+    ? {
+        base,
+        today,
+        work: work.data,
+        refresh: () => {
+          work.retry();
+          plans.retry();
+        },
+      }
+    : null;
   useEffect(() => {
     function navigate() {
+      if (route() !== "beat") setNotice("");
       setPage(route());
       setEdit(undefined);
       window.scrollTo(0, 0);
@@ -183,7 +240,7 @@ function Workspace({
       {selected.length === 0 ? (
         <div className="empty">
           <CalendarDays />
-          No stops planned for {active === today ? "today" : label(active)}.
+          No visits planned for {active === today ? "today" : label(active)}.
           <a href="#outlets">
             Find outlets <ArrowRight />
           </a>
@@ -193,24 +250,50 @@ function Workspace({
           <article key={p.id} className="stop">
             <i>{i + 1}</i>
             <div className="grow">
-              <a href={"#outlets/" + p.outlet}>{p.name || p.outlet}</a>
+              <a
+                href={
+                  "#outlets/" +
+                  p.outlet +
+                  (p.status === "planned" ? "/" + p.id : "")
+                }
+              >
+                {p.name || p.outlet}
+              </a>
               <small>
                 {p.outlet} · {p.town}
               </small>
               <Warnings item={p} />
+              <strong>{statusText(p.status)}</strong>
+              {["planned", "in progress"].includes(p.status) && (
+                <a
+                  className="blockLink"
+                  href={"#outlets/" + p.outlet + "/" + p.id}
+                >
+                  {p.status === "planned" ? "Review & start" : "Resume visit"}
+                </a>
+              )}
+              {p.status === "attempted" && (
+                <button onClick={() => setEdit({ item: p, again: true })}>
+                  Plan return visit
+                </button>
+              )}
             </div>
-            <button
-              aria-label="Reschedule"
-              onClick={() => setEdit({ item: p })}
-            >
-              <CalendarClock />
-            </button>
-            <button
-              aria-label="Remove"
-              onClick={() => setEdit({ item: p, remove: true })}
-            >
-              <Trash2 />
-            </button>
+            {p.status === "planned" && (
+              <>
+                <button
+                  aria-label="Reschedule"
+                  onClick={() => setEdit({ item: p })}
+                >
+                  <CalendarClock />
+                </button>
+                <button
+                  aria-label="Remove"
+                  onClick={() => setEdit({ item: p, remove: true })}
+                >
+                  <Trash2 />
+                </button>
+              </>
+            )}
           </article>
         ))
       )}
@@ -227,7 +310,8 @@ function Workspace({
             [
               ["home", "Home", House],
               ["outlets", "Outlets", Store],
-              ["beat", "My Beat", CalendarDays],
+              ["beat", "My Visits", CalendarDays],
+              ["actions", "Actions", ListChecks],
             ] as const
           ).map(([key, title, Icon]) => (
             <a
@@ -257,8 +341,19 @@ function Workspace({
           </span>
           {label(today)}
         </div>
-        {screen === "outlets" && code ? (
-          <Detail code={code} managers={managers} add={add} />
+        {!desk ? (
+          <State q={work} />
+        ) : screen === "actions" ? (
+          <Actions desk={desk} />
+        ) : screen === "outlets" && code ? (
+          <Detail
+            key={code}
+            desk={desk}
+            plan={planId}
+            code={code}
+            managers={managers}
+            add={add}
+          />
         ) : !s ? (
           <State q={summary} />
         ) : screen === "outlets" ? (
@@ -266,7 +361,7 @@ function Workspace({
         ) : screen === "beat" ? (
           <>
             <div className="row">
-              <h1>My Beat</h1>
+              <h1>My Visits</h1>
               <a className="primary" href="#outlets">
                 <Plus />
                 Add outlet
@@ -305,15 +400,20 @@ function Workspace({
                 ))}
               </div>
               <div className="row">
-                <small>{plans.data?.length ?? "–"} planned this week</small>
+                <small>{plans.data?.length ?? "–"} visits this week</small>
                 <button onClick={() => setDay(today)}>Today</button>
               </div>
             </section>
             <h2>
-              {label(day)} · {selected?.length ?? "–"} planned
+              {label(day)} · {selected?.length ?? "–"} visits
             </h2>
             {schedule}
-            <Recommendations me={me} add={add} period={s.month} planned={selected} />
+            <Recommendations
+              me={me}
+              add={add}
+              period={s.month}
+              planned={selected}
+            />
           </>
         ) : (
           <>
@@ -321,17 +421,32 @@ function Workspace({
               <h1>My day</h1>
               <a className="primary" href="#beat">
                 <CalendarDays />
-                Plan week
+                Plan my week
               </a>
             </div>
+            <Today desk={desk} />
+            <div className="row">
+              <h2>Today’s plan</h2>
+              <a href="#beat">
+                My Visits <ArrowRight />
+              </a>
+            </div>
+            {schedule}
             <section className="stats">
               <div>
-                <small>Today’s stops</small>
-                <strong>{selected?.length ?? "–"}</strong>
+                <small>Visits scheduled</small>
+                <strong>
+                  {selected?.filter((p) => p.status === "planned").length ??
+                    "–"}
+                </strong>
               </div>
               <div>
                 <small>This week</small>
-                <strong>{plans.data?.length ?? "–"}</strong> planned
+                <strong>
+                  {plans.data?.filter((p) => p.status === "planned").length ??
+                    "–"}
+                </strong>{" "}
+                planned
               </div>
               <div>
                 <small>Territory outlets</small>
@@ -342,14 +457,12 @@ function Workspace({
                 <strong>{s.latest_positive}</strong> billed
               </div>
             </section>
-            <div className="row">
-              <h2>Today’s plan</h2>
-              <a href="#beat">
-                My Beat <ArrowRight />
-              </a>
-            </div>
-            {schedule}
-            <Recommendations me={me} add={add} period={s.month} planned={selected} />
+            <Recommendations
+              me={me}
+              add={add}
+              period={s.month}
+              planned={selected}
+            />
           </>
         )}
       </main>
@@ -385,7 +498,7 @@ function Warnings({ item }: { item: Stop }) {
       {["Hold", "Inactive"].includes(item.master_status || "") && (
         <small className="warn">
           <TriangleAlert />
-          {item.master_status} · Confirm eligibility
+          {item.master_status} · Check account before selling
         </small>
       )}
       {item.availability && (
@@ -410,8 +523,10 @@ function Editor({
   done: (d: string, msg: string) => void;
 }) {
   const p = edit.item;
-  const moving = "id" in p;
-  const [when, set] = useState(moving ? p.day : day);
+  const moving = "id" in p && !edit.again;
+  const [when, set] = useState(
+    moving ? p.day : edit.again ? shift(day, 1) : day,
+  );
   const [error, fail] = useState("");
   const [busy, wait] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
@@ -419,10 +534,10 @@ function Editor({
     ref.current?.showModal();
   }, []);
   const title = edit.remove
-    ? "Remove stop"
+    ? "Remove visit"
     : moving
       ? "Reschedule"
-      : "Add to Beat";
+      : "Plan visit";
   async function save() {
     wait(true);
     try {
@@ -433,16 +548,16 @@ function Editor({
           ? undefined
           : moving
             ? { day: when }
-            : { outlet: p.code, day: when },
+            : { outlet: "code" in p ? p.code : p.outlet, day: when },
       );
       done(
         edit.remove ? "" : when,
-        edit.remove ? "Stop removed" : "Plan saved · " + label(when),
+        edit.remove ? "Visit removed" : "Plan saved · " + label(when),
       );
     } catch (e) {
       fail(
         e instanceof TypeError
-          ? "Check the server and retry."
+          ? "Check your connection and retry."
           : (e as Error).message,
       );
       wait(false);
@@ -463,11 +578,11 @@ function Editor({
         </button>
       </div>
       <p>
-        {p.name || "Outlet"} · {moving ? p.outlet : p.code}
+        {p.name || "Outlet"} · {"code" in p ? p.code : p.outlet}
       </p>
       <Warnings item={p} />
       {edit.remove ? (
-        <p>Remove this stop from {label(when)}?</p>
+        <p>Remove this visit from {label(when)}?</p>
       ) : (
         <label>
           Planned date
@@ -516,20 +631,21 @@ function Outlet({
         {money(item.latest_value)}
       </small>
       <p>
-        <b>{p.segment}</b> ·{" "}
+        <b>{friendly(p.segment)}</b> ·{" "}
         {p.focus.find(
           (t) => !t.startsWith("Confirm") && !t.startsWith("Check"),
-        ) || p.reasons[2]}
+        ) || "Review the last purchases and ask about current needs."}
       </p>
       <Warnings item={item} />
       <small className="warn">
         {p.warnings
           .filter((w) => /GPS|Phone|Review master/.test(w))
+          .map(friendly)
           .join(" · ")}
       </small>
       <button onClick={() => add(item)}>
         <Plus />
-        Add to Beat
+        Plan visit
       </button>
     </article>
   );
@@ -546,14 +662,16 @@ function Recommendations({
   period: string;
 }) {
   const limit = Math.min(100, 3 + (planned?.length ?? 0));
-  const q = useApi<Page<Card>>("outlets?bdm_code=" + me.code + "&limit=" + limit);
-  const suggestions = q.data?.items.filter(item =>
-    !planned?.some(stop => stop.outlet === item.code)
-  ).slice(0, 3);
+  const q = useApi<Page<Card>>(
+    "outlets?bdm_code=" + me.code + "&limit=" + limit,
+  );
+  const suggestions = q.data?.items
+    .filter((item) => !planned?.some((stop) => stop.outlet === item.code))
+    .slice(0, 3);
   return (
     <>
       <div className="row">
-        <h2>Recommended stops</h2>
+        <h2>Suggested visits</h2>
         <a href="#outlets">
           View all <ArrowRight />
         </a>
@@ -623,6 +741,7 @@ function Directory({
       <label className="search">
         <Search />
         <input
+          aria-label="Find an outlet"
           placeholder="Search by name or outlet code"
           onChange={(e) => change("search", e.target.value)}
         />
@@ -654,18 +773,22 @@ function Directory({
             value={filters[key] || ""}
             onChange={(e) => change(key, e.target.value)}
           >
-            {key !== "sort" && <option value="">Any {key}</option>}
+            {key !== "sort" && (
+              <option value="">
+                Any {key === "segment" ? "buying pattern" : key}
+              </option>
+            )}
             {list.map((x) => (
               <option key={x} value={x}>
                 {key === "sort" ? "Sort by " : ""}
-                {x}
+                {friendly(x)}
               </option>
             ))}
           </select>
         ))}
       </div>
       {filters.territory !== me.territory && (
-        <p>Outside your inferred territory · Your plans stay with {me.name}.</p>
+        <p>Viewing other territories · Your plans stay with {me.name}.</p>
       )}
       {!q.data ? (
         <State q={q} />
@@ -697,10 +820,14 @@ function Directory({
 }
 
 function Detail({
+  desk,
+  plan,
   code,
   managers,
   add,
 }: {
+  desk: Desk;
+  plan?: string;
   code: string;
   managers: Manager[];
   add: Add;
@@ -724,63 +851,137 @@ function Detail({
         </a>
         <button className="primary" onClick={() => add(o)}>
           <Plus />
-          Add to Beat
+          Plan visit
         </button>
       </div>
       <h1>{o.name || code}</h1>
       <p>
-        {code} · {o.town} · {o.category || "Unknown type"} · Master status{" "}
+        {code} · {o.town} · {o.category || "Unknown type"} · Registered status{" "}
         {o.raw_status || "Unknown"}
       </p>
       <section className="box">
         <h2>
-          {p.segment} · {p.category} priority
+          {friendly(p.segment)} · {p.category} priority
         </h2>
         <Warnings item={o} />
-        <p className="warn">{p.warnings.filter(w => !p.focus.includes(w)).join(" · ")}</p>
         <p>
-          {p.signals.join(" · ")} · {p.reasons[2]}
+          Billing history · {month(b.series[0].month)} – {month(b.latest.month)}
         </p>
-        <b>Suggested discussion</b>
+        {b.positive_months > 0 ? (
+          <p>
+            <b>{shortMoney(b.total)}</b> in recorded purchases across{" "}
+            {b.positive_months} of {b.series.length} months.{" "}
+            {b.gap_months > 0 && (
+              <>
+                No purchases recorded in the last {b.gap_months}{" "}
+                {b.gap_months === 1 ? "month" : "months"} of this period.
+              </>
+            )}
+          </p>
+        ) : (
+          <p>No purchases recorded in this period.</p>
+        )}
+        {b.trend_pct !== null && (
+          <p>
+            Recorded billing {b.trend_pct < 0 ? "fell" : "rose"} by{" "}
+            {Math.abs(b.trend_pct).toFixed(1)}% in the final three months
+            compared with the previous three.{" "}
+            {b.series.some((x) => x.value === null) &&
+              "Some months have no record."}
+          </p>
+        )}
+        <p>
+          {month(b.latest.month)} · {money(b.latest.value)} ·{" "}
+          {p.signals.slice(1).map(friendly).join(" · ")}
+        </p>
+        {p.warnings.some((w) => w.startsWith("Review master")) && (
+          <p className="warn">
+            Registered status and recorded purchases differ. Check before
+            selling.
+          </p>
+        )}
+        <b>What to ask</b>
         <ul>
-          {p.focus.map((f) => (
-            <li key={f}>{f}</li>
-          ))}
+          {p.focus
+            .filter((t) => !t.startsWith("Confirm"))
+            .map((f) => (
+              <li key={f}>{f}</li>
+            ))}
         </ul>
+        <small>
+          Previous records · Not verified · {h.closed} shop closures ·{" "}
+          {h.unavailable} owner absences
+        </small>
+        {visits.data?.items[0] && (
+          <p>
+            Last imported visit ·{" "}
+            {visits.data.items[0].visit_date
+              ? label(visits.data.items[0].visit_date)
+              : "Date unavailable"}{" "}
+            · {visits.data.items[0].remarks || "No notes recorded"}
+          </p>
+        )}
         <details>
-          <summary>Why this priority? · {p.score}</summary>
-          {p.reasons.map((t) => (
-            <p key={t}>{t}</p>
+          <summary>View priority calculation</summary>
+          <b>{p.score} points · maximum possible 75</b>
+          {Object.entries(p.contributions).map(([k, v]) => (
+            <p key={k}>
+              {
+                {
+                  value: "Past purchases",
+                  decline: "Billing decline",
+                  reactivation: "Winning back business",
+                  attention: "Time since recorded visit",
+                }[k]
+              }{" "}
+              · {v.toFixed(2)} points
+            </p>
           ))}
-          {Object.entries(p.components).map(([k, v]) => (
-            <small key={k}>
-              {k} · {v.toFixed(1)}
-            </small>
-          ))}
+          <small>
+            Purchases are ranked against other outlets in the territory. A long
+            pause replaces decline points so the same drop counts once. Visit
+            timing is measured through {label(h.reference)}. Rounded values may
+            differ slightly.
+          </small>
         </details>
       </section>
-      <section className="box">
-        <h2>Contact & terms</h2>
-        <p>
-          {o.owner || "Owner unknown"} ·{" "}
-          {o.phone ? o.phone + " (demo only)" : "Phone unavailable"}
-        </p>
-        Credit ·{" "}
-        {o.credit_kind === "COD"
-          ? "COD"
-          : o.credit_days === null
-            ? "Unknown"
-            : o.credit_days + " days"}
-      </section>
-      <section className="box">
-        <h2>Historical billing · {month(b.latest.month)}</h2>
+      <Field
+        desk={desk}
+        o={o}
+        plan={
+          desk.work.visits.some((v) => v.plan === plan && v.finished)
+            ? undefined
+            : plan
+        }
+      />
+      <details className="box">
+        <summary>Contact, payment terms & information to check</summary>
+        {p.warnings.map((w) => (
+          <p key={w}>{friendly(w)}</p>
+        ))}
+        <section className="box">
+          <h2>Contact & terms</h2>
+          <p>
+            {o.owner || "Owner unknown"} ·{" "}
+            {o.phone ? o.phone + " (demo only)" : "Phone unavailable"}
+          </p>
+          Agreed time allowed for payment ·{" "}
+          {o.credit_kind === "COD"
+            ? "Cash on delivery"
+            : o.credit_days === null
+              ? "Unknown"
+              : o.credit_days + " days"}
+        </section>
+      </details>
+      <details className="box">
+        <summary>Billing history · through {month(b.latest.month)}</summary>
         <strong className="text-2xl">{money(b.latest.value)}</strong>
         <p>
           {b.previous &&
             month(b.previous.month) + " · " + money(b.previous.value)}{" "}
           ·{" "}
           {b.change_pct === null
-            ? b.comparison
+            ? friendly(b.comparison)
             : b.change_pct.toFixed(1) + "% change"}
         </p>
         {b.series.every((m) => m.state === "missing") ? (
@@ -810,39 +1011,43 @@ function Detail({
             </p>
           </>
         )}
-        Last positive ·{" "}
+        Last purchase recorded ·{" "}
         {b.last_positive ? month(b.last_positive) : "None observed"} ·{" "}
-        {b.gap_months} months without observed positive billing
-      </section>
-      <h2>Legacy visits · Unverified</h2>
-      <p>
-        Through {h.reference} · {h.closed} closed · {h.unavailable} owner
-        unavailable
-      </p>
-      {!visits.data ? (
-        <State q={visits} />
-      ) : !visits.data.total ? (
-        <p>No recorded visits.</p>
-      ) : (
-        <>
-          {visits.data.items.map((v) => (
-            <article className="box" key={v.id}>
-              <b>
-                {v.visit_date ? label(v.visit_date) : "Undated"} ·{" "}
-                {v.purpose || "Purpose unknown"}
-              </b>
-              <small>
-                {managers.find((m) => m.code === v.bdm)?.name || v.bdm} ·{" "}
-                {v.duration === null ? "Duration unknown" : v.duration + " min"}
-              </small>
-              <p className="whitespace-pre-wrap">
-                {v.remarks || "No remark recorded"}
-              </p>
-            </article>
-          ))}
-          <Pager total={visits.data.total} offset={offset} set={set} />
-        </>
-      )}
+        {b.gap_months} months without recorded purchases
+      </details>
+      <details className="box">
+        <summary>Previous visit records · Imported and unverified</summary>
+        <p>
+          Through {label(h.reference)} · {h.closed} closed · {h.unavailable}{" "}
+          owner unavailable
+        </p>
+        {!visits.data ? (
+          <State q={visits} />
+        ) : !visits.data.total ? (
+          <p>No recorded visits.</p>
+        ) : (
+          <>
+            {visits.data.items.map((v) => (
+              <article className="box" key={v.id}>
+                <b>
+                  {v.visit_date ? label(v.visit_date) : "Undated"} ·{" "}
+                  {v.purpose || "Purpose unknown"}
+                </b>
+                <small>
+                  {managers.find((m) => m.code === v.bdm)?.name || v.bdm} ·{" "}
+                  {v.duration === null
+                    ? "Duration unknown"
+                    : v.duration + " min"}
+                </small>
+                <p className="whitespace-pre-wrap">
+                  {v.remarks || "No remark recorded"}
+                </p>
+              </article>
+            ))}
+            <Pager total={visits.data.total} offset={offset} set={set} />
+          </>
+        )}
+      </details>
     </>
   );
 }

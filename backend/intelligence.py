@@ -136,6 +136,7 @@ class Priority(BaseModel):
     score: float
     category: str
     components: dict[str, float]
+    contributions: dict[str, float]
     reasons: list[str]
     confirm_status: bool
     warnings: list[str]
@@ -204,6 +205,8 @@ def recommend(b, h, rank, status, category, flags, rules=Rules()):
                     category="High" if score >= rules.high_priority else
                     "Medium" if score >= rules.medium_priority else "Low",
                     components=parts, reasons=reasons, confirm_status=confirm,
+                    contributions={k: w * parts[k] / sum(rules.weights)
+                                   for k, w in zip(parts, rules.weights, strict=True)},
                     warnings=warnings, focus=focus[:5])
 
 

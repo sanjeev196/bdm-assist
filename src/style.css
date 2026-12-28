@@ -432,3 +432,138 @@ details {
     font-size: 18px;
   }
 }
+:focus-visible {
+  outline: 3px solid #1462aa;
+  outline-offset: 3px;
+}
+body {
+  overflow-wrap: anywhere;
+}
+summary,
+.blockLink {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+}
+summary::before {
+  content: "＋";
+}
+details[open] > summary::before {
+  content: "−";
+}
+.today {
+  border-left: 4px solid #087667;
+  background: #e1f2ee;
+  padding: 12px 18px;
+  border-radius: 12px;
+  margin-bottom: 18px;
+}
+.today p {
+  margin: 0;
+}
+.work label {
+  display: block;
+  font-weight: 600;
+  margin: 12px 0;
+}
+.work input,
+.work select {
+  width: 100%;
+  min-width: 0;
+  margin-top: 4px;
+  font-weight: 400;
+  font-size: 16px;
+  color: #172e33;
+}
+.work input[type="checkbox"] {
+  width: 22px;
+  min-height: 22px;
+  display: inline;
+  vertical-align: middle;
+  accent-color: var(--accent);
+}
+.work fieldset,
+.work,
+.stop .grow {
+  min-width: 0;
+}
+.work .tools {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.work .tools button {
+  flex: 1;
+}
+.work .task,
+.memory,
+details.box {
+  margin-top: 16px;
+}
+.work .task {
+  border-top: 1px solid var(--line);
+}
+.work small,
+.memory small {
+  font-size: 14px;
+}
+.work details,
+.memory details {
+  margin-top: 10px;
+}
+.work h2 {
+  margin-top: 16px;
+}
+.work [role="alert"] {
+  background: #fff5df;
+  padding: 12px;
+}
+dialog {
+  max-width: 94vw;
+  max-height: 90dvh;
+  overflow: auto;
+}
+dialog input {
+  min-width: 0;
+}
+.stats {
+  margin-top: 16px;
+}
+@media (max-width: 989px) {
+  nav a {
+    padding: 6px 4px;
+    min-width: 22%;
+    font-size: 13px;
+  }
+  nav {
+    padding-inline: 0;
+  }
+  .stop {
+    flex-wrap: wrap;
+  }
+  .stop .grow {
+    flex-basis: 65%;
+  }
+  h1 {
+    font-size: 26px;
+  }
+  input,
+  select {
+    font-size: 16px;
+  }
+  .days button {
+    min-height: 54px;
+  }
+}
+@media (min-width: 990px) {
+  .work fieldset {
+    max-width: 780px;
+  }
+  .memory,
+  .work,
+  details.box {
+    line-height: 1.6;
+  }
+}

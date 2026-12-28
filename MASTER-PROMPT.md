@@ -733,3 +733,5 @@ After implementing Milestone 1, report:
 Do not automatically proceed to Milestone 2.
 
 Begin by inspecting the workspace, reading TASK.md and examining the four CSV files. Then implement Milestone 1 completely.
+## Subsequent scope through Milestone 4
+The original milestone-specific instructions above are historical. GOALS.md and PROGRESS.md track authorized delivery. My Visits, guided discussions and Actions are implemented. Follow AGENTS.md for language, privacy and verification. Stop before Milestone 5 pending direction.

@@ -12,3 +12,7 @@ Use backend.db.database for SQLite connections. Keep the four SQLAlchemy Core so
 Keep intelligence derived in backend/intelligence.py. Compute ranks across full inferred territories before filtering. Preserve missing observations alongside zero values.
 Read DECISIONS.md on resume and maintain it whenever meaningful product or architecture decisions change through all remaining milestones. Follow its maintenance section and distinguish provisional rules, implemented behaviour and planned work.
 The frontend uses React, TypeScript, Vite and Tailwind in src. Keep planning dates in India calendar days. Use npm run check, npm run build and the isolated tests.browser workflow in README.md for interface changes.
+
+## BDM-first interface
+Use My Visits and Plan visit in the UI. Lead with the business change, why it matters and one useful next step. Hide calculations behind an optional explanation. Explain missing records separately from zero. Label imported and current activity, preserve exact remarks and keep private notes internal. Use readable India dates, Indian currency, visible keyboard focus, text alongside colour and touch-friendly controls. Check every changed flow at phone and desktop widths. Never claim human acceptance from automated tests.
+Use E: temporary files as in README. Run npm run build before tests.browser. Each viewport imports into a temporary database. Never run simulated visit writes against the project database.

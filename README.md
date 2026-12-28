@@ -1,6 +1,6 @@
 # BDM Assist
 
-Intersect's twelve BDMs need to decide which outlets to visit and prepare for productive discussions. Milestones 1 and 2 supply ingestion, health checks and explainable outlet ranking. Milestone 3 adds the field interface and weekly planning. Visit capture, corrections, confirmation and Docker delivery are deferred. See [the assignment](TASK.md), [roadmap](GOALS.md) and [data inspection](DATA-PROFILE.md).
+Intersect's twelve BDMs need to decide which outlets to visit and prepare for productive discussions. Milestones 1 and 2 supply ingestion, health checks and explainable outlet ranking. Milestone 3 adds the field interface and weekly planning. Milestone 4 adds guided visits and Actions. Corrections, confirmation and Docker delivery are deferred. See [the assignment](TASK.md), [roadmap](GOALS.md) and [data inspection](DATA-PROFILE.md).
 
 ## Windows setup
 
@@ -35,7 +35,7 @@ Open [application health](http://127.0.0.1:8000/health), [database health](http:
 
 Supply all four CSVs together under data/raw with their original headers. The command reads them without editing, profiles and validates with Pandas, and creates data/bdm.sqlite3. To use another local database set $env:BDM_DB to a file path in an existing folder before ingestion and startup. The latest successful report is data/reports/quality.json. It contains local source information including remarks. Keep the report and database private and out of Git.
 
-SQLAlchemy Core defines four source tables and a separate beat_plans table. FastAPI uses request-scoped SQLAlchemy sessions. Every engine connection enables foreign keys.
+SQLAlchemy Core defines four source tables plus beat_plans, field_visits, conversation_topics, business_actions and action_history. FastAPI uses request-scoped SQLAlchemy sessions. Every engine connection enables foreign keys.
 
 - bdms uses code as primary key and stores name, territory, phone, joined and flags.
 - outlets uses code as primary key and stores identity, category, owner, contact, onboarding, credit kind and days, coordinates, raw and normalized master status, flags and inferred_bdm referencing bdms.
@@ -79,7 +79,7 @@ npm ci
 npm run dev -- --host 127.0.0.1
 ~~~
 
-Open http://127.0.0.1:5173 (or the printed Vite port). Choose a demo BDM. Use Home, Outlets and My Beat. Switch using the account control. Vite proxies /api to port 8000. Keep both services local. No production login or deployment is included. See [decision record and demo script](DECISIONS.md).
+Open http://127.0.0.1:5173 (or the printed Vite port). Choose a demo BDM. Use Home, Outlets and My Visits. Switch using the account control. Vite proxies /api to port 8000. Keep both services local. No production login or deployment is included. See [decision record and demo script](DECISIONS.md).
 
 For limited space on C, run these commands first in each PowerShell session to keep temporary files in the ignored workspace directory.
 
@@ -98,4 +98,18 @@ npm run build
 .venv\Scripts\python.exe -m tests.browser
 ~~~
 
-The last command needs installed Microsoft Edge and a populated default data/bdm.sqlite3. It runs Vite and Uvicorn on 5175 and 18085 using a temporary SQLite copy. Use a snapshot without prior demo stops on the test dates. Screenshots under data/reports/screens may contain synthetic contact details. Keep these private. Run the backend suite separately with the pytest command above.
+
+The browser test needs installed Edge and a current dist build. Each viewport uses fresh CSV imports on temporary SQLite and a local FastAPI static mount on port 18085. Keep screenshots in data/reports/m4 private. If memory is tight, set these in PowerShell before the commands above.
+
+~~~powershell
+$env:OPENBLAS_NUM_THREADS="1"
+$env:GOMAXPROCS="2"
+$env:GOMEMLIMIT="64MiB"
+$env:RAYON_NUM_THREADS="2"
+~~~
+
+## Record a visit
+
+Restart FastAPI after updating. Startup creates the additional tables. Open My Visits and choose Review & start, or start an unscheduled visit on a profile. Save draft before navigating away. Resume from Home or the profile. Record a reason for an attempt or a business outcome for a discussion. Use Actions to change dates or resolve work. No external messages are sent. For manual demos set $env:BDM_DB to a fresh local file path before ingestion and startup in the same shell. Finished visits persist.
+
+Internal endpoints under /api/bdms/{code} include GET /work, POST /visits with a fresh client id, outlet and optional plan, PUT /visits/{id} with the draft or ?finish=true, and PATCH /actions/{id} with status, due and resolution. See /docs for schemas. /work includes private records for the selected demo BDM. Never expose it to retailers. Separate devices can overwrite an open draft. Work history is loaded as a whole for this demo.

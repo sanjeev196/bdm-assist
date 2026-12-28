@@ -76,3 +76,11 @@ Decline and reactivation are mutually exclusive for points. The upper bound is 3
 
 All five Review history outlets had previous purchases and one month without observed positive billing. July recorded zero for OA0148 (trend −16.02%), OA0448 (−5.32%) and OA0658 (−15.69%). July is missing for OA0540 (+12.06%) and OA0672 (+108.06%). None meets the decline or two-month gap rule. Even strong aggregate growth requires current buying for Growing.
 Planning uses Asia/Kolkata dates and Monday through Sunday weeks. A plan remains planned until moved or removed. Suppress already scheduled same-day stops from the three suggested cards without changing underlying scores. Allow other dates and explicit cross-territory discovery. Any recorded closure or owner absence prompts an availability reminder.
+
+## Milestone 4 field rules
+
+The old planned-only behaviour is superseded. A plan may start, be cancelled before starting or end in an attempt or completed discussion. Return dates are new plans. A cancelled slot may be reused. Recorded timestamps use UTC and the working date uses India time. A plan date can differ from actual attendance. No visit is independently verified.
+
+See backend/work.py for provisional templates. General Trade covers billing, demand and stock, and blockers. Mobile Specialist covers model demand, availability and competition. Premium Reseller covers billing, availability and display experience. Multi-Yard provisionally covers performance, stock needs and operational blockers. All add support/payment and the next order/actions. Unknown categories use General Trade. Purpose prioritises relevant questions. No topic must be claimed. Untouched topics remain not discussed. A discussion needs a result and purpose-specific evidence. A complaint needs details and a resolution state. Reported orders are distinct from intentions. Reported receipts do not establish a balance.
+
+A visit can create one action with category, description, responsible party and date. The BDM owns follow-through even when the retailer or distributor is responsible. An attempt can create only an internal reminder. Agreement is a BDM report. The visit snapshot retains the original agreement even when a task moves. An open action before today is overdue. No action changes historical scores. No public DTO or messaging is provided.

@@ -22,3 +22,6 @@ Milestone 3 complete. 43e6dd3 records planning and decision history. npm run che
 
 ## Milestone 4 underway
 Implemented visit, topic, action and history storage and guarded plan transitions. Corrected duplicate private fields in the draft response mapping after a test failure. Rerun of pytest passed 15 tests in 10.59s including rollback, repeated ingestion and draft recovery. Next implement the guided UI and test both viewports.
+## Milestone 4 verification
+316c8e7 added backend storage. The final pytest run passed all 15 tests in 10.74s with one Starlette deprecation warning. npm run check and npm run build passed (679.37 kB JS, Lucide directive and chunk warnings). tests.browser used separate fresh CSV imports for Edge 390x844 and 1440x960. Both passed planned discussion, draft reload, issue, agreed action, linked follow-up, completion, closure, return planning, switching and missing versus zero billing. OA0159 retained 51.62 points. Screenshots are in data/reports/m4. No test visits entered the project database.
+Next action is to collect human feedback on the revised briefing and wait for Milestone 5 authorization. No retailer verification or master edits implemented.

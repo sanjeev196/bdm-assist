@@ -13,7 +13,12 @@ export type Stop = {
   availability: boolean;
   master_status: string | null;
 };
-export type Plan = Stop & { id: string; outlet: string; day: string };
+export type Plan = Stop & {
+  id: string;
+  status: string;
+  outlet: string;
+  day: string;
+};
 export type Card = Stop & {
   code: string;
   category: string | null;
@@ -26,6 +31,7 @@ export type Card = Stop & {
     signals: string[];
     focus: string[];
     score: number;
+    contributions: Record<string, number>;
     components: Record<string, number>;
   };
 };
@@ -42,6 +48,8 @@ export type Profile = Card & {
   credit_kind: string | null;
   credit_days: number | null;
   billing: {
+    positive_months: number;
+    trend_pct: number | null;
     series: Month[];
     latest: Month;
     previous: Month | null;
@@ -82,7 +90,9 @@ export async function request(
     throw Error(
       typeof data?.detail === "string"
         ? data.detail
-        : "Service unavailable. Check the backend and retry.",
+        : response.status === 422
+          ? "Check dates, amounts and required fields."
+          : "Service unavailable. Check your connection and retry.",
     );
   return data;
 }

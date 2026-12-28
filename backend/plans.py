@@ -102,6 +102,11 @@ def router(session):
     @api.patch("/{key}")
     def move(code: str, key: str, body: Move, s=Depends(session)) -> Plan:
         manager(s, code)
+        # A cancelled, unstarted slot must not block another date change.
+        current = select(plans.c.outlet).where(plans.c.bdm == code,
+            plans.c.id == key, plans.c.status == "planned").scalar_subquery()
+        s.execute(plans.delete().where(plans.c.bdm == code, plans.c.day == body.day,
+            plans.c.status == "cancelled", plans.c.outlet == current))
         return save(s, plans.update().where(plans.c.bdm == code, plans.c.id == key, plans.c.status == "planned")
                     .values(day=body.day, modified=datetime.now(timezone.utc).isoformat()), key)
 

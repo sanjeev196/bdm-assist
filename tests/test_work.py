@@ -76,6 +76,22 @@ def test_field_work(tmp_path):
         assert len(data["visits"])==4 and data["visits"][2]["record"]["follow"]==a["id"]
         assert len(data["actions"][0]["history"])==3
         assert c.get("/api/bdms/BDM002/work").json()["visits"]==[]
+        for i, purpose in enumerate(["Payment collection", "Order discussion"]):
+            key = f"business-key-{i}"
+            assert c.post(url,json=dict(id=key,outlet="OA0159")).status_code == 200
+            finish = url+"/"+key+"?finish=true"
+            record = dict(outcome="Discussion", purpose=purpose, result="Discussed")
+            assert c.put(finish,json=record).status_code == 422
+            if i == 0:
+                record.update(context="Reported collection", amount=100.50)
+            else:
+                record.update(product="Demo handset", quantity=2, order="Intention",
+                              task=dict(category="Order",description="Check stock",due="2099-02-01"))
+            saved = c.put(finish,json=record).json()
+            assert saved["visits"][0]["record"]["purpose"] == purpose
+        pending = next(x for x in saved["actions"] if x["status"]=="open")
+        cancel = dict(status="cancelled",due=pending["due"],resolution="No longer needed")
+        assert c.patch(base+"/actions/"+pending["id"],json=cancel).status_code == 200
         with engine.connect() as conn:
             assert len(conn.execute(select(db.visits)).all()) == 5904
     engine.dispose()

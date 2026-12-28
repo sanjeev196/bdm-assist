@@ -1,6 +1,5 @@
-"""Run from project root with python -m tests.browser or python tests/browser.py."""
+"""Run both browsers against independent imports. Never open the project DB."""
 import os
-import sqlite3
 import subprocess
 import tempfile
 import threading
@@ -8,16 +7,20 @@ import time
 from pathlib import Path
 
 import uvicorn
+from fastapi.staticfiles import StaticFiles
+from backend.db import database
+from backend.ingest import ingest
+from backend.main import create_app
 
-with tempfile.TemporaryDirectory() as folder:
-    path = Path(folder) / "demo.sqlite"
-    source = sqlite3.connect("file:data/bdm.sqlite3?mode=ro", uri=True)
-    copy = sqlite3.connect(path)
-    source.backup(copy)
-    source.close()
-    copy.close()
-    os.environ["BDM_DB"] = str(path)
-    server = uvicorn.Server(uvicorn.Config("backend.main:app", port=18085, log_level="warning"))
+
+def run(width, folder):
+    path = folder / "demo.sqlite"
+    engine = database(path)
+    ingest(engine, report=folder / "quality.json")
+    engine.dispose()
+    app = create_app(path)
+    app.mount("/", StaticFiles(directory="dist", html=True))
+    server = uvicorn.Server(uvicorn.Config(app, port=18085, log_level="warning"))
     thread = threading.Thread(target=server.run, daemon=True)
     thread.start()
     try:
@@ -27,7 +30,12 @@ with tempfile.TemporaryDirectory() as folder:
             time.sleep(.1)
         if not server.started:
             raise RuntimeError("Test server failed to start")
-        subprocess.run(["node", "tests/browser.mjs"], check=True)
+        subprocess.run(["node", "tests/browser.mjs"], check=True, env=dict(os.environ, WIDTH=str(width)))
     finally:
         server.should_exit = True
         thread.join(10)
+
+
+for width in [390, 1440]:
+    with tempfile.TemporaryDirectory() as folder:
+        run(width, Path(folder))
