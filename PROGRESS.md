@@ -11,3 +11,6 @@ Implemented backend.clean, profile, db and ingest with SQLAlchemy Core, Pandas a
 ## Milestone 1 complete
 Local checkpoints 2791648 and 4752c6f cover parsing and ingestion. Added FastAPI sessions and health checks. The sandbox blocked Windows asyncio socket initialization. Outside the sandbox, .venv\Scripts\python.exe -m pytest -q passed all 9 tests in 7.30s with one Starlette/AnyIO deprecation warning. pip check found no broken requirements. Uvicorn on 127.0.0.1 port 18081 returned HTTP 200 and {"status":"ok"} for /health and /health/db. TestClient confirmed 503 before ingestion. Stopped test processes. Git diff against cf84182 showed no raw changes.
 Next action is to await authorization for Milestone 2. Then review the aliases, assignment exceptions and billing assumptions in DATA-PROFILE.md with the user before settling priority weights. No scoring or frontend work started.
+
+## Milestone 2 intelligence verified
+Rechecked all supplied counts against SQLite. Snapshot covered 820 outlets, including 5 with short gaps requiring review. Three tests passed with .venv\Scripts\python.exe -m pytest tests/test_intelligence.py -q. Next expose and validate read APIs.

@@ -9,3 +9,4 @@ Before changes, read AGENTS.md, TASK.md, GOALS.md, PROGRESS.md, README.md and AI
 After each meaningful step, run relevant tests and record actual results in PROGRESS.md. Update GOALS.md for status changes, README.md for command changes, this file for conventions or architecture changes and AI-USAGE.md for AI-assisted work and validation. Use temporary databases for isolated tests. Commit verified logical stages locally. Keep secrets and generated artifacts out of Git. Push only with explicit permission.
 
 Use backend.db.database for SQLite connections. Keep the four SQLAlchemy Core source tables separate from future edits. Import complete snapshots with python -m backend.ingest. Conflicting stored keys abort the transaction.
+Keep intelligence derived in backend/intelligence.py. Compute ranks across full inferred territories before filtering. Preserve missing observations alongside zero values.
