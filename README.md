@@ -8,3 +8,4 @@ python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 .venv\Scripts\python.exe -m pytest -q
 ~~~
+Run `.venv\Scripts\python.exe -m backend.ingest` to create data/bdm.sqlite3 and data/reports/quality.json. See DATA-PROFILE.md.

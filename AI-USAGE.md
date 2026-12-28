@@ -1,3 +1,4 @@
 # AI usage and validation
 OpenAI Codex prepared the handover, inspected the supplied data, configured local Python and wrote deterministic parsers and tests. The earlier AI handover incorrectly described TASK.md as empty for this checkout. Reading the file and checking git log showed the assignment and initial commit were present. Codex also initially created a virtual environment linked to WindowsApps. Running python -V inside the sandbox failed. A project-local managed interpreter fixed this and four parser tests passed.
 Human review remains necessary for territory aliases, credit interpretation, future ranking and field workflows.
+Codex wrote the profile, SQLAlchemy Core schema, ingestion and temporary database tests. It checked source hashes, remarks, counts, referential integrity, rollback and repeat imports. Eight tests passed. Territory inference and review criteria are provisional.
