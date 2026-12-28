@@ -1,3 +1,4 @@
+import { Corrections } from "./corrections";
 import { Actions, Today, Field, Desk, Work, statusText } from "./work";
 import { ListChecks } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -831,13 +832,14 @@ function Detail({
   managers: Manager[];
   add: Add;
 }) {
+  const [updated, update] = useState<Profile>();
   const q = useApi<Profile>("outlets/" + encodeURIComponent(code));
   const [offset, set] = useState(0);
   const visits = useApi<Page<Visit>>(
     "outlets/" + encodeURIComponent(code) + "/visits?limit=10&offset=" + offset,
   );
   if (!q.data) return <State q={q} />;
-  const o = q.data,
+  const o = updated ?? q.data,
     b = o.billing,
     p = o.priority,
     h = o.history;
@@ -979,12 +981,17 @@ function Detail({
           ))}
       </details>
       <details className="box">
-        <summary>Contact, payment terms & information to check</summary>
+        <summary>Outlet details & corrections</summary>
         {p.warnings.map((w) => (
           <p key={w}>{friendly(w)}</p>
         ))}
         <section className="box">
           <h2>Contact & terms</h2>
+          <p>Preferred hours · {o.hours || "Unknown"}</p>
+          <p>
+            Location ·{" "}
+            {o.latitude === null ? "Unknown" : o.latitude + ", " + o.longitude}
+          </p>
           <p>
             {o.owner || "Owner unknown"} ·{" "}
             {o.phone ? o.phone + " (demo only)" : "Phone unavailable"}
@@ -996,6 +1003,11 @@ function Detail({
               ? "Unknown"
               : o.credit_days + " days"}
         </section>
+        {desk.base === "bdms/" + o.inferred_bdm ? (
+          <Corrections o={o} base={desk.base} update={update} />
+        ) : (
+          <small>Only the assigned BDM can correct these details.</small>
+        )}
       </details>
       <details className="box">
         <summary>Billing history · through {month(b.latest.month)}</summary>

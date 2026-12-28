@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from sqlalchemy import func, select
 
-from . import db
+from . import db, corrections
 from .intelligence import Billing, History, Priority, snapshot
 
 
@@ -31,6 +31,7 @@ class Card(BaseModel):
 
 
 class Profile(Card):
+    hours: str | None
     owner: str | None
     phone: str | None
     onboarded: date | None
@@ -127,7 +128,7 @@ def router(session):
         if bdm_code:
             manager(s, bdm_code)
         matches = []
-        for o, b, h, p in dataset(s):
+        for o, b, h, p, _ in corrections.overlay(s, dataset(s)):
             fields = [(bdm_code, o.inferred_bdm), (territory, o.town),
                       (category, o.category), (segment, p.segment), (priority, p.category)]
             if any(q and q.casefold() != (v or "").casefold() for q, v in fields):
@@ -143,8 +144,11 @@ def router(session):
 
     @api.get("/outlets/{outlet_code}")
     def profile(outlet_code: str, s=Depends(session)) -> Profile:
-        o, b, h, p = find(s, outlet_code)
-        return Profile(**o._mapping, billing=b, history=h, priority=p,
+        row = next((r for r in corrections.overlay(s, dataset(s)) if r[0].code == outlet_code), None)
+        if row is None:
+            raise HTTPException(404, "Unknown outlet")
+        o, b, h, p, fields = row
+        return Profile(**fields, billing=b, history=h, priority=p,
                        availability=bool(h.closed or h.unavailable),
                        latest_value=b.latest.value, last_visit=h.last)
 

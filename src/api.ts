@@ -20,6 +20,7 @@ export type Plan = Stop & {
   day: string;
 };
 export type Card = Stop & {
+  inferred_bdm: string | null;
   code: string;
   category: string | null;
   latest_value: number | null;
@@ -45,6 +46,9 @@ type Month = {
   units: number | null;
 };
 export type Profile = Card & {
+  hours: string | null;
+  latitude: number | null;
+  longitude: number | null;
   owner: string | null;
   phone: string | null;
   raw_status: string | null;

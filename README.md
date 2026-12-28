@@ -1,6 +1,6 @@
 # BDM Assist
 
-Intersect's twelve BDMs need to decide which outlets to visit and prepare for productive discussions. Milestones 1 and 2 supply ingestion, health checks and explainable outlet ranking. Milestone 3 adds the field interface and weekly planning. Milestone 4 adds guided visits and Actions. Corrections, confirmation and Docker delivery are deferred. See [the assignment](TASK.md), [roadmap](GOALS.md) and [data inspection](DATA-PROFILE.md).
+Intersect's twelve BDMs need to decide which outlets to visit and prepare for productive discussions. Milestones 1 and 2 supply ingestion, health checks and explainable outlet ranking. Milestone 3 adds the field interface and weekly planning. Milestone 4 adds guided visits and Actions. Milestone 5 adds internal corrections. Confirmation and Docker delivery are deferred. See [the assignment](TASK.md), [roadmap](GOALS.md) and [data inspection](DATA-PROFILE.md).
 
 ## Windows setup
 
@@ -35,7 +35,7 @@ Open [application health](http://127.0.0.1:8000/health), [database health](http:
 
 Supply all four CSVs together under data/raw with their original headers. The command reads them without editing, profiles and validates with Pandas, and creates data/bdm.sqlite3. To use another local database set $env:BDM_DB to a file path in an existing folder before ingestion and startup. The latest successful report is data/reports/quality.json. It contains local source information including remarks. Keep the report and database private and out of Git.
 
-SQLAlchemy Core defines four source tables plus beat_plans, field_visits, conversation_topics, business_actions and action_history. FastAPI uses request-scoped SQLAlchemy sessions. Every engine connection enables foreign keys.
+SQLAlchemy Core defines four source tables plus beat_plans, field_visits, conversation_topics, business_actions, action_history and outlet_corrections. FastAPI uses request-scoped SQLAlchemy sessions. Every engine connection enables foreign keys.
 
 - bdms uses code as primary key and stores name, territory, phone, joined and flags.
 - outlets uses code as primary key and stores identity, category, owner, contact, onboarding, credit kind and days, coordinates, raw and normalized master status, flags and inferred_bdm referencing bdms.
@@ -44,7 +44,7 @@ SQLAlchemy Core defines four source tables plus beat_plans, field_visits, conver
 
 The importer trims outer whitespace except nonblank remarks. Unknown optional values remain NULL with flags and the original CSV retained. All copies of duplicate keys, invalid identifiers, orphan references and malformed billing records are rejected with reasons in JSON. Invalid file structures abort the run. Review the accepted, flagged and rejected counts after each import.
 
-Each complete snapshot is compared by key in one SQLite transaction. New keys are inserted, identical rows skipped and changed stored rows cause rollback. Missing source rows never delete stored records. Do not use partial files as incremental updates. Use a separate database path to inspect a revised snapshot. Reconciliation of corrections is deferred. The report is published after commit, so rerun if report publication fails. The app exposes no history write routes.
+Each complete snapshot is compared by key in one SQLite transaction. New keys are inserted, identical rows skipped and changed stored rows cause rollback. Missing source rows never delete stored records. Do not use partial files as incremental updates. Use a separate database path to inspect a revised snapshot. Reconciliation of changed source snapshots is deferred. The report is published after commit, so rerun if report publication fails. The app exposes no history write routes.
 
 Territory is inferred from unique town matches. Shared locations remain separate. COD differs from zero-day credit. Missing billing means no recorded row. Use July 2026 as the current snapshot reference, recomputed from valid months on import. Neither status nor billing establishes debt. Legacy entries cannot verify visits or conversations. No retailer was contacted. See [data inspection](DATA-PROFILE.md) for aliases, formats, anomalies and review counts.
 
@@ -114,3 +114,17 @@ Restart FastAPI after updating. Startup creates the additional tables. Open My V
 
 Internal endpoints under /api/bdms/{code} include GET /work, POST /visits with a fresh client id, outlet and optional plan, PUT /visits/{id} with the draft or ?finish=true, and PATCH /actions/{id} with status, due and resolution. See /docs for schemas. /work includes private records for the selected demo BDM. Never expose it to retailers. Separate devices can overwrite an open draft. Work history is loaded as a whole for this demo.
 For the exhaustive priority display audit, run npm run check and npm run build, then set $env:AUDIT_ALL="1" before .venv\Scripts\python.exe -m tests.browser. This caches the immutable imported snapshot within each temporary test run. Rendered sentences are saved under data/reports/m4. Remove-Item Env:AUDIT_ALL restores standard test mode.
+
+## Milestone 5 · Internal corrections
+
+Open Outlet details & corrections. Only the inferred BDM can edit or see the correction history. Blank inputs explicitly clear an existing value. Use a pair of decimal coordinates or clear both. Preferred hours are a short free-text scheduling hint. Status, category and credit require a proposal and a reason. Requests remain pending. No approval interface or retailer access exists.
+
+For an isolated phone demo, stop the previous backend first. In a dedicated PowerShell window at the project root set the temporary directories from the setup above. This machine already has the following ignored database. For a fresh clone run ingestion with this variable set.
+
+~~~powershell
+$env:BDM_DB="$PWD\.runtime\correction-demo.sqlite3"
+if (!(Test-Path $env:BDM_DB)) { .venv\Scripts\python.exe -m backend.ingest }
+.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+~~~
+
+Check startup succeeded. In another terminal use npm run dev -- --host 0.0.0.0 and open the printed Wi-Fi URL on a trusted network. Choose Prakash M and OA0673. This is an unauthenticated internal demo over HTTP. Use synthetic values only. Stop both processes and close the dedicated shell when finished. Never expose the app publicly.

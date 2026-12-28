@@ -41,7 +41,9 @@ def run(width, folder):
             time.sleep(.1)
         if not server.started:
             raise RuntimeError("Test server failed to start")
-        subprocess.run(["node", "tests/browser.mjs"], check=True, env=dict(os.environ, WIDTH=str(width), AUDIT_DIR=str(folder)))
+        for script in ["tests/browser.mjs", "tests/corrections.mjs"]:
+            subprocess.run(["node", script], check=True,
+                           env=dict(os.environ, WIDTH=str(width), AUDIT_DIR=str(folder)))
     finally:
         server.should_exit = True
         thread.join(10)

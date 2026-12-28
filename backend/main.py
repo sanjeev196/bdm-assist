@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from .db import database, metadata
 from .api import router
 from .plans import plans, router as plan_router
-from . import work
+from . import work, corrections
 
 
 def create_app(path=None):
@@ -16,7 +16,7 @@ def create_app(path=None):
 
     @asynccontextmanager
     async def lifespan(app):
-        for table in (plans, work.visits, work.actions, work.topics, work.changes):
+        for table in (plans, work.visits, work.actions, work.topics, work.changes, corrections.events):
             table.create(engine, checkfirst=True)
         yield
         engine.dispose()
@@ -38,7 +38,7 @@ def create_app(path=None):
             if conn.exec_driver_sql("PRAGMA foreign_keys").scalar() != 1:
                 raise HTTPException(503, "Database not ready")
             for table in metadata.tables.values():
-                if table in (plans, work.visits, work.actions, work.topics, work.changes):
+                if table in (plans, work.visits, work.actions, work.topics, work.changes, corrections.events):
                     current.execute(select(table).limit(1))
                     continue
                 if current.execute(select(table).limit(1)).first() is None:
@@ -50,6 +50,7 @@ def create_app(path=None):
     app.include_router(router(session))
     app.include_router(plan_router(session))
     app.include_router(work.router(session))
+    app.include_router(corrections.router(session))
     return app
 
 
