@@ -1,11 +1,51 @@
 # BDM Assist
-A mobile-first field sales project for Intersect. The backend uses Python 3.13, Pandas, SQLite, SQLAlchemy and FastAPI.
 
-From the repository root in PowerShell with Python 3.13 installed, run
+Intersect's twelve BDMs need to decide which outlets to visit and prepare for productive discussions. Milestone 1 supplies a repeatable data foundation and a health API. The field interface, prioritization, new visits, corrections, confirmation and Docker delivery are deferred. See [the assignment](TASK.md), [roadmap](GOALS.md) and [data inspection](DATA-PROFILE.md).
+
+## Windows setup
+
+Run PowerShell in the repository root. On a fresh checkout with Python 3.13 on PATH, verify the version before creating the environment. The existing workspace already has .venv with Python 3.13.14.
 
 ~~~powershell
+python --version
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
-.venv\Scripts\python.exe -m pytest -q
 ~~~
-Run `.venv\Scripts\python.exe -m backend.ingest` to create data/bdm.sqlite3 and data/reports/quality.json. See DATA-PROFILE.md.
+
+If the Windows Store alias cannot run, the following alternative uses an existing working Python launcher with pip and installs a private interpreter under the project. Use this on a fresh checkout.
+
+~~~powershell
+py -m pip install --target .runtime uv
+$env:UV_PYTHON_INSTALL_DIR="$PWD\.runtime\python"
+.runtime\bin\uv.exe venv --managed-python --python 3.13.14 .venv
+.runtime\bin\uv.exe pip install -r requirements.txt pip
+~~~
+
+## Run and test
+
+~~~powershell
+.venv\Scripts\python.exe -m backend.ingest
+.venv\Scripts\python.exe -m pytest -q
+.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+~~~
+
+Open [application health](http://127.0.0.1:8000/health), [database health](http://127.0.0.1:8000/health/db) or [API docs](http://127.0.0.1:8000/docs). Stop with Ctrl+C. The database endpoint checks foreign key enforcement and reads one row from each required table. It returns 503 if unavailable or unpopulated. Run tests in an environment permitting Windows asyncio loopback. They use temporary databases.
+
+## Import contract
+
+Supply all four CSVs together under data/raw with their original headers. The command reads them without editing, profiles and validates with Pandas, and creates data/bdm.sqlite3. To use another local database set $env:BDM_DB to a file path in an existing folder before ingestion and startup. The latest successful report is data/reports/quality.json. It contains local source information including remarks. Keep the report and database private and out of Git.
+
+SQLAlchemy Core defines four SQLite tables. FastAPI uses request-scoped SQLAlchemy sessions. Every engine connection enables foreign keys.
+
+- bdms uses code as primary key and stores name, territory, phone, joined and flags.
+- outlets uses code as primary key and stores identity, category, owner, contact, onboarding, credit kind and days, coordinates, raw and normalized master status, flags and inferred_bdm referencing bdms.
+- billing uses outlet and month as a composite primary key with an outlet foreign key and nonnegative integer units and value.
+- legacy_visits uses the supplied ID as primary key with BDM and outlet foreign keys, date, check-in, duration, purpose, original remarks, flags and a fixed legacy_unverified classification.
+
+The importer trims outer whitespace except nonblank remarks. Unknown optional values remain NULL with flags and the original CSV retained. All copies of duplicate keys, invalid identifiers, orphan references and malformed billing records are rejected with reasons in JSON. Invalid file structures abort the run. Review the accepted, flagged and rejected counts after each import.
+
+Each complete snapshot is compared by key in one SQLite transaction. New keys are inserted, identical rows skipped and changed stored rows cause rollback. Missing source rows never delete stored records. Do not use partial files as incremental updates. Use a separate database path to inspect a revised snapshot. Reconciliation of corrections is deferred. The report is published after commit, so rerun if report publication fails. The app exposes no history write routes.
+
+Territory is inferred from unique town matches. Shared locations remain separate. COD differs from zero-day credit. Missing billing means no recorded row. Use July 2026 as the current snapshot reference, recomputed from valid months on import. Neither status nor billing establishes debt. Legacy entries cannot verify visits or conversations. No retailer was contacted. See [data inspection](DATA-PROFILE.md) for aliases, formats, anomalies and review counts.
+
+Next, after approval, design explainable territory-specific billing analysis and discuss priority weights before implementing scoring.

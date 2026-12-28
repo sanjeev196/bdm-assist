@@ -7,3 +7,7 @@ Next implement row validation, reporting and transactional import, then the heal
 
 ## Import verified
 Implemented backend.clean, profile, db and ingest with SQLAlchemy Core, Pandas and SQLite. First import inserted 12 BDMs, 820 outlets, 2,142 bills and 5,904 legacy visits. Two repeat runs added zero. All 820 assignments inferred. Zero rejections. See DATA-PROFILE.md and data/reports/quality.json. Independent SQLite queries returned integrity ok, no foreign key violations and matching counts. Compared every remark and all four SHA-256 hashes to source. Eight tests passed, most recently in 6.08s, including isolated rollback and rejection tests. Next add FastAPI sessions and health endpoints and verify via Uvicorn.
+
+## Milestone 1 complete
+Local checkpoints 2791648 and 4752c6f cover parsing and ingestion. Added FastAPI sessions and health checks. The sandbox blocked Windows asyncio socket initialization. Outside the sandbox, .venv\Scripts\python.exe -m pytest -q passed all 9 tests in 7.30s with one Starlette/AnyIO deprecation warning. pip check found no broken requirements. Uvicorn on 127.0.0.1 port 18081 returned HTTP 200 and {"status":"ok"} for /health and /health/db. TestClient confirmed 503 before ingestion. Stopped test processes. Git diff against cf84182 showed no raw changes.
+Next action is to await authorization for Milestone 2. Then review the aliases, assignment exceptions and billing assumptions in DATA-PROFILE.md with the user before settling priority weights. No scoring or frontend work started.
