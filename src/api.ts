@@ -25,6 +25,8 @@ export type Card = Stop & {
   latest_value: number | null;
   priority: {
     segment: string;
+    evidence: string;
+    source_date: string | null;
     category: string;
     reasons: string[];
     warnings: string[];
@@ -60,7 +62,13 @@ export type Profile = Card & {
     change_pct: number | null;
     comparison: string;
   };
-  history: { closed: number; unavailable: number; reference: string };
+  history: {
+    last: string | null;
+    days_since: number | null;
+    closed: number;
+    unavailable: number;
+    reference: string;
+  };
 };
 export type Visit = {
   id: string;

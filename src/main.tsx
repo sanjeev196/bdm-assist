@@ -60,11 +60,11 @@ const money = (v: number | null) =>
 const friendly = (s: string) =>
   (
     ({
-      "At risk": "Billing declining",
+      "At risk": "Lower recorded billing",
       Growing: "Purchases growing",
       "High-value active": "Key customer",
-      "Stable active": "Regular buyer",
-      "Reactivation opportunity": "Win back customer",
+      "Stable active": "Recent purchase",
+      "Reactivation opportunity": "Check purchase gap",
       "No observed billing": "No purchases recorded",
       "Review history": "Needs further review",
       value: "Total purchases",
@@ -81,11 +81,11 @@ const friendly = (s: string) =>
       "Review master status against observed billing":
         "Registered status and billing differ. Check the account.",
       "Missing months contribute zero to observed averages":
-        "Some months have no records. Averages include those months.",
+        "Missing months count as zero in the ranking only.",
       "Insufficient history for trend scoring":
         "Too few records to rank the trend",
       "Recorded visits outside inferred assignment":
-        "Another BDM has visited this outlet",
+        "A previous record lists a different BDM",
       "No dated visit evidence": "No visit date on file",
       "missing observation": "Comparison unavailable",
       "new or resumed": "Purchases started or resumed",
@@ -102,7 +102,9 @@ const route = () => location.hash.slice(1) || "home";
 function State({ q }: { q: { error?: string; retry: () => void } }) {
   return q.error ? (
     <div role="alert" className="box">
-      Could not load · {q.error} <button onClick={q.retry}>Retry</button>
+      Could not load ·{" "}
+      {q.error === "Failed to fetch" ? "Check your connection." : q.error}{" "}
+      <button onClick={q.retry}>Retry</button>
     </div>
   ) : (
     <p role="status">Loading…</p>
@@ -620,7 +622,7 @@ function Outlet({
         <small>
           {item.code} · {item.town}
         </small>
-        <em className={p.category}>{p.category} priority</em>
+        <em className={p.category}>{p.category} priority to review</em>
       </div>
       <a className="title" href={"#outlets/" + item.code}>
         {item.name || item.code}
@@ -631,10 +633,7 @@ function Outlet({
         {money(item.latest_value)}
       </small>
       <p>
-        <b>{friendly(p.segment)}</b> ·{" "}
-        {p.focus.find(
-          (t) => !t.startsWith("Confirm") && !t.startsWith("Check"),
-        ) || "Review the last purchases and ask about current needs."}
+        <b>{p.evidence}</b>
       </p>
       <Warnings item={item} />
       <small className="warn">
@@ -842,6 +841,11 @@ function Detail({
     b = o.billing,
     p = o.priority,
     h = o.history;
+  const missing = b.series.filter((x) => x.state === "missing"),
+    zeros = b.series.filter((x) => x.state === "zero"),
+    comparable =
+      b.series.length >= 6 &&
+      b.series.slice(-6).every((x) => x.state !== "missing");
   return (
     <>
       <div className="row">
@@ -849,7 +853,7 @@ function Detail({
           <ArrowLeft />
           Outlets
         </a>
-        <button className="primary" onClick={() => add(o)}>
+        <button onClick={() => add(o)}>
           <Plus />
           Plan visit
         </button>
@@ -859,92 +863,6 @@ function Detail({
         {code} · {o.town} · {o.category || "Unknown type"} · Registered status{" "}
         {o.raw_status || "Unknown"}
       </p>
-      <section className="box">
-        <h2>
-          {friendly(p.segment)} · {p.category} priority
-        </h2>
-        <Warnings item={o} />
-        <p>
-          Billing history · {month(b.series[0].month)} – {month(b.latest.month)}
-        </p>
-        {b.positive_months > 0 ? (
-          <p>
-            <b>{shortMoney(b.total)}</b> in recorded purchases across{" "}
-            {b.positive_months} of {b.series.length} months.{" "}
-            {b.gap_months > 0 && (
-              <>
-                No purchases recorded in the last {b.gap_months}{" "}
-                {b.gap_months === 1 ? "month" : "months"} of this period.
-              </>
-            )}
-          </p>
-        ) : (
-          <p>No purchases recorded in this period.</p>
-        )}
-        {b.trend_pct !== null && (
-          <p>
-            Recorded billing {b.trend_pct < 0 ? "fell" : "rose"} by{" "}
-            {Math.abs(b.trend_pct).toFixed(1)}% in the final three months
-            compared with the previous three.{" "}
-            {b.series.some((x) => x.value === null) &&
-              "Some months have no record."}
-          </p>
-        )}
-        <p>
-          {month(b.latest.month)} · {money(b.latest.value)} ·{" "}
-          {p.signals.slice(1).map(friendly).join(" · ")}
-        </p>
-        {p.warnings.some((w) => w.startsWith("Review master")) && (
-          <p className="warn">
-            Registered status and recorded purchases differ. Check before
-            selling.
-          </p>
-        )}
-        <b>What to ask</b>
-        <ul>
-          {p.focus
-            .filter((t) => !t.startsWith("Confirm"))
-            .map((f) => (
-              <li key={f}>{f}</li>
-            ))}
-        </ul>
-        <small>
-          Previous records · Not verified · {h.closed} shop closures ·{" "}
-          {h.unavailable} owner absences
-        </small>
-        {visits.data?.items[0] && (
-          <p>
-            Last imported visit ·{" "}
-            {visits.data.items[0].visit_date
-              ? label(visits.data.items[0].visit_date)
-              : "Date unavailable"}{" "}
-            · {visits.data.items[0].remarks || "No notes recorded"}
-          </p>
-        )}
-        <details>
-          <summary>View priority calculation</summary>
-          <b>{p.score} points · maximum possible 75</b>
-          {Object.entries(p.contributions).map(([k, v]) => (
-            <p key={k}>
-              {
-                {
-                  value: "Past purchases",
-                  decline: "Billing decline",
-                  reactivation: "Winning back business",
-                  attention: "Time since recorded visit",
-                }[k]
-              }{" "}
-              · {v.toFixed(2)} points
-            </p>
-          ))}
-          <small>
-            Purchases are ranked against other outlets in the territory. A long
-            pause replaces decline points so the same drop counts once. Visit
-            timing is measured through {label(h.reference)}. Rounded values may
-            differ slightly.
-          </small>
-        </details>
-      </section>
       <Field
         desk={desk}
         o={o}
@@ -953,7 +871,110 @@ function Detail({
             ? undefined
             : plan
         }
-      />
+      >
+        <section className="why">
+          <small>
+            {p.category} priority to review · {month(b.series[0].month)} –{" "}
+            {month(b.latest.month)}
+          </small>
+          <h2>Why follow up</h2>
+          <b>
+            {b.total
+              ? shortMoney(b.total) + " in recorded purchases"
+              : "No purchases recorded"}
+            {b.positive_months > 0 && (
+              <>
+                {" "}
+                · {month(b.series.find((x) => x.state === "positive")!.month)}
+                {b.positive_months > 1 &&
+                  b.last_positive &&
+                  " – " + month(b.last_positive)}
+              </>
+            )}
+          </b>
+          {missing.length > 0 && (
+            <p>
+              No billing records for{" "}
+              {missing.map((x) => month(x.month)).join(", ")}. Ordering activity
+              in those months is unknown.
+            </p>
+          )}
+          {zeros.length > 0 && (
+            <p>Recorded ₹0 in {zeros.map((x) => month(x.month)).join(", ")}.</p>
+          )}
+          {comparable && b.trend_pct !== null && (
+            <p>
+              Billing{" "}
+              {b.trend_pct === 0
+                ? "was unchanged"
+                : (b.trend_pct < 0 ? "fell" : "rose") +
+                  " by " +
+                  Math.abs(b.trend_pct).toFixed(1) +
+                  "%"}{" "}
+              in the final three months compared with the preceding three.
+            </p>
+          )}
+          {b.latest.state === "missing" && b.total > 0 && (
+            <strong>
+              Check whether recent orders are missing from our records.
+            </strong>
+          )}
+          {p.warnings.some((w) => w.startsWith("Review master")) && (
+            <p className="warn">
+              Registered status and billing differ. Check the account.
+            </p>
+          )}
+          <Warnings item={o} />
+        </section>
+      </Field>
+      <details className="box">
+        <summary>View priority calculation</summary>
+        <b>{p.score.toFixed(2)} points · High starts at 50</b>
+        <p>
+          Medium starts at 25. The upper limit is 75 because a purchase gap and
+          a decline cannot both earn points.
+        </p>
+        {Object.entries(p.contributions)
+          .sort((a, b) => b[1] - a[1])
+          .map(([key, value]) => (
+            <p key={key}>
+              <b>
+                {value.toFixed(2)} points ·{" "}
+                {
+                  {
+                    value: "Past purchases",
+                    attention: "Time since last imported visit",
+                    reactivation: "Possible return to buying",
+                    decline: "Billing decline",
+                  }[key]
+                }
+              </b>
+              <small>
+                {
+                  {
+                    value:
+                      "Total purchases ranked among outlets with purchases in this territory. Ties share a rank. Up to 30 points.",
+                    attention:
+                      h.last && h.reference
+                        ? "Last record " +
+                          label(h.last) +
+                          ", " +
+                          h.days_since +
+                          " days before " +
+                          label(h.reference) +
+                          ". Full 20 points at 30 days. Imported visits are unverified."
+                        : "No dated visit to score.",
+                    reactivation:
+                      "Up to 25 points for a past buyer with at least two months without recorded purchases. Missing records count toward this gap.",
+                    decline: p.contributions.reactivation
+                      ? "The purchase gap already earned points. Counting the decline would count it twice."
+                      : "Up to 25 points for falling three-month averages. Missing months count as zero only for scoring.",
+                  }[key]
+                }
+              </small>
+            </p>
+          ))}
+      </details>
       <details className="box">
         <summary>Contact, payment terms & information to check</summary>
         {p.warnings.map((w) => (
@@ -1018,8 +1039,8 @@ function Detail({
       <details className="box">
         <summary>Previous visit records · Imported and unverified</summary>
         <p>
-          Through {label(h.reference)} · {h.closed} closed · {h.unavailable}{" "}
-          owner unavailable
+          Through {h.reference ? label(h.reference) : "unknown date"} ·{" "}
+          {h.closed} closed · {h.unavailable} owner unavailable
         </p>
         {!visits.data ? (
           <State q={visits} />

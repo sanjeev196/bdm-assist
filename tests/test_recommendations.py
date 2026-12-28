@@ -46,6 +46,15 @@ def test_snapshot_and_routes(tmp_path):
                    priority=first["priority"]["category"])["items"] == [first]
         assert get("outlets", priority="unknown")["total"] == 0
         assert get("outlets", sort="code", limit=1)["items"][0]["code"] == "OA0001"
+        karpagam = get("outlets/OA0673")
+        priority = karpagam["priority"]
+        assert priority["score"] == 54.87 and priority["category"] == "High"
+        assert priority["source_date"] == "2026-06-25"
+        assert len(priority["focus"]) == 1 and "margins" in priority["focus"][0]
+        assert priority["contributions"]["decline"] == 0
+        assert priority["evidence"] == "Check the gap in billing records"
+        assert "₹0" in get("outlets/OA0148")["priority"]["evidence"]
+        assert "33.8%" in get("outlets/OA0036")["priority"]["evidence"]
         profile = get("outlets/OA0011")
         assert profile["priority"]["confirm_status"] and profile["priority"]["score"] == 44.81
         assert profile["billing"] == get("outlets/OA0011/billing")

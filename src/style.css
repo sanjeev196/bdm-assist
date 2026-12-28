@@ -567,3 +567,48 @@ dialog input {
     line-height: 1.6;
   }
 }
+
+.why,
+.prep {
+  padding: 18px 0;
+  margin: 0;
+  line-height: 1.55;
+}
+.why h2,
+.prep h2 {
+  margin: 4px 0 8px;
+  font-size: 19px;
+}
+.why p {
+  margin: 5px 0;
+}
+.why b {
+  font-size: 18px;
+}
+.why strong {
+  font-weight: 500;
+}
+.prep {
+  background: #e2f3ed;
+  color: #113f38;
+  padding: 16px 18px;
+  border-radius: 14px;
+  margin-bottom: 16px;
+}
+.prep small {
+  margin-top: 8px;
+  color: #355953;
+}
+#workspace {
+  scroll-margin-top: 12px;
+}
+main a,
+nav a {
+  min-height: 44px;
+}
+main :focus-visible {
+  scroll-margin-block: 85px;
+}
+.outlet .row {
+  flex-wrap: wrap;
+}

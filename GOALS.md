@@ -17,3 +17,4 @@ Milestone 1 verified through live health checks. Milestone 2 verified. Milestone
 - Maintain independent physical visit and discussion verification states. Support pending, confirmed, disputed and unavailable states. Keep visit completion independent of confirmation. Missing confirmation carries no automatic fraud implication.
 - Allowlist retailer-facing fields throughout the API and page. Exclude internal observations, priority scores, risk classifications, confidential assessments, management remarks and other outlets' information.
 - Use a unique, expiring, visit-specific and single-use MVP token. Test expired and replayed submissions, confidentiality, and optional completion. Production needs independent delivery through a trusted retailer communication channel and appropriate authentication. Generating a link alone does not establish independent delivery.
+Milestone 4 briefing audit verified. Gap weighting remains provisional. No milestone change.

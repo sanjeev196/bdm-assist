@@ -351,10 +351,12 @@ function Memory({ v, work }: { v: FieldVisit; work: Work }) {
   );
 }
 export function Field({
+  children,
   desk,
   o,
   plan,
 }: {
+  children: React.ReactNode;
   desk: Desk;
   o: Profile;
   plan?: string;
@@ -375,6 +377,7 @@ export function Field({
         plan: plan || null,
         id: key.current,
       });
+      sessionStorage.startedVisit = key.current;
       desk.refresh();
     } catch (e) {
       fail(failure(e));
@@ -382,11 +385,72 @@ export function Field({
     }
   }
   useEffect(() => {
-    if (draft) document.getElementById("workspace")?.scrollIntoView();
+    if (draft && sessionStorage.startedVisit === draft.id) {
+      delete sessionStorage.startedVisit;
+      resume();
+    }
   }, [draft?.id]);
+  const pending = open[0];
+  const issue = past.find(
+    (x) =>
+      x.record.state === "Issue identified" ||
+      (x.record.state !== "Resolved" &&
+        Object.values(x.record.answers).includes("Issue identified")),
+  );
+  const showIssue =
+    issue && issue === past[0] && !actions.some((a) => a.visit === issue.id);
+  function resume() {
+    const el = document.getElementById("workspace");
+    el?.focus();
+    el?.scrollIntoView();
+  }
   return (
     <>
-      {past.length > 0 && (
+      {draft ? (
+        <button className="primary w-full" onClick={resume}>
+          Resume visit
+        </button>
+      ) : (
+        <button className="primary w-full" disabled={busy} onClick={start}>
+          {plan ? "Start planned visit" : "Start unscheduled visit"}
+        </button>
+      )}
+      {err && <p role="alert">{err}</p>}
+      {children}
+      <section className="prep">
+        <h2>What to bring up</h2>
+        {pending ? (
+          <>
+            <b>{pending.description}</b>
+            <small>
+              {pending.party} · {dueLabel(pending, desk.today)} · Visit on{" "}
+              {when(
+                desk.work.visits.find((x) => x.id === pending.visit)!.started,
+              )}
+            </small>
+          </>
+        ) : showIssue ? (
+          <>
+            <b>{issue.record.result}</b>
+            <small>
+              Issue recorded on {when(issue.started)} · Check where it stands
+            </small>
+          </>
+        ) : o.priority.focus.length && o.priority.source_date ? (
+          <>
+            <b>{o.priority.focus[0]}</b>
+            <small>
+              Imported note · {when(o.priority.source_date)} · Unverified
+            </small>
+          </>
+        ) : (
+          <span>
+            No recent discussion note. Choose a topic with the retailer.
+          </span>
+        )}
+      </section>
+      {draft && <Conversation v={draft} o={o} desk={desk} open={open} />}
+      {past.length > 0 && !showIssue && (
         <p>
           <b>Last visit · {when(past[0].started)}</b> ·{" "}
           {past[0].record.result || past[0].record.outcome}
@@ -398,16 +462,6 @@ export function Field({
           {open.map((a) => (
             <ActionItem key={a.id} desk={desk} a={a} />
           ))}
-        </>
-      )}
-      {draft ? (
-        <Conversation v={draft} o={o} desk={desk} open={open} />
-      ) : (
-        <>
-          <button className="primary w-full" disabled={busy} onClick={start}>
-            {plan ? "Start planned visit" : "Start unscheduled visit"}
-          </button>
-          {err && <p role="alert">{err}</p>}
         </>
       )}
       {past.length > 0 && (
@@ -497,7 +551,7 @@ function Conversation({
     }
   }
   return (
-    <section className="box work" id="workspace">
+    <section className="box work" id="workspace" tabIndex={-1}>
       <h2>Visit in progress · {o.name || o.code}</h2>
       <small role="status">
         {saved

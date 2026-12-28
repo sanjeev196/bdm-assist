@@ -103,6 +103,7 @@ class History(BaseModel):
     cross_territory: int
     recent_remarks: list[str]
     margin_remark: str | None
+    note_date: date | None
 
 
 def history(rows, owner, reference):
@@ -117,6 +118,7 @@ def history(rows, owner, reference):
                    missing_duration=sum(v.duration is None for v in rows),
                    cross_territory=sum(v.bdm != owner for v in rows) if owner else 0,
                    recent_remarks=notes[:3],
+                   note_date=next((v.visit_date for v in rows if v.remarks), None),
                    margin_remark=next((n for n in notes if "margin" in n.lower()), None))
 
 
@@ -141,6 +143,8 @@ class Priority(BaseModel):
     confirm_status: bool
     warnings: list[str]
     focus: list[str]
+    evidence: str
+    source_date: date | None
 
 
 def recommend(b, h, rank, status, category, flags, rules=Rules()):
@@ -176,25 +180,28 @@ def recommend(b, h, rank, status, category, flags, rules=Rules()):
         warnings.append("Recorded visits outside inferred assignment")
     if h.days_since is None:
         warnings.append("No dated visit evidence")
+    # Only compare two fully recorded windows in the field briefing.
+    recorded = all(m.value is not None for m in b.series[-6:])
+    if not b.total:
+        evidence = "No purchases recorded"
+    elif b.latest.value is None:
+        evidence = "Check the gap in billing records"
+    elif not b.latest.value:
+        evidence = "Latest bill shows ₹0"
+    elif recorded and b.trend_pct is not None and abs(trend) >= rules.trend:
+        direction = "down" if trend < 0 else "up"
+        evidence = f"Three-month billing {direction} {abs(trend):.1f}%"
+    else:
+        evidence = f"Purchases recorded in {b.positive_months} of {len(b.series)} months"
     focus = []
-    if confirm:
-        focus.append(warnings[len(flags)])
-    if h.closed >= 2 or h.unavailable >= 2:
-        focus.append("Check opening hours and owner availability before travelling")
-    if react:
-        focus.append("Ask whether ordering paused and what would help restart it")
-    if "At risk" in signals:
-        focus.append("Explore demand, pricing and stock constraints")
-    if "High-value active" in signals:
-        focus.append("Review performance and upcoming order requirements")
-    if h.margin_remark:
-        focus.append(f"Revisit unverified remark “{h.margin_remark}”")
-    focus.append({
-        "Premium Reseller": "Ask which premium models customers are requesting",
-        "Mobile Specialist": "Discuss demand by handset model and storage size",
-        "General Trade": "Ask which phone price bands draw local interest",
-        "Multi-Yard": "Ask how demand varies across selling locations",
-    }.get(category, "Ask about current local demand"))
+    if h.note_date and h.recent_remarks:
+        note = h.recent_remarks[0]
+        if note == "asked for better margin":
+            focus.append("Better margins came up. Is that still a concern for your next order?")
+        elif note in ("shop closed", "owner not available"):
+            focus.append("Check availability before travelling.")
+        else:
+            focus.append(f"Previous note: “{note}”")
     reasons = [f"Observed total {b.total}, territory percentile {rank:.1f}",
                f"Three-month change {trend:.1f}%" if enough else "Trend evidence insufficient",
                f"{b.positive_months} positive months, trailing gap {b.gap_months} months",
@@ -207,7 +214,7 @@ def recommend(b, h, rank, status, category, flags, rules=Rules()):
                     components=parts, reasons=reasons, confirm_status=confirm,
                     contributions={k: w * parts[k] / sum(rules.weights)
                                    for k, w in zip(parts, rules.weights, strict=True)},
-                    warnings=warnings, focus=focus[:5])
+                    warnings=warnings, focus=focus, evidence=evidence, source_date=h.note_date)
 
 
 def snapshot(session):
