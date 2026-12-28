@@ -87,3 +87,6 @@ A visit can create one action with category, description, responsible party and 
 
 ## M4 briefing audit
 The profile now supersedes earlier copy about automatic category suggestions. Full three-month comparison headlines require all six values. Distinguish zero records, unknown months and an absence of recorded purchases. Ranking still uses its documented missing-month assumption. The latest nonblank imported note is unverified. Current actions and recorded issues can supersede it in the briefing without altering historical rank.
+
+## Priority sentence
+Show the strongest weighted drivers and explain a weak contribution when useful. A purchase rank below the midpoint can be described as modest. A timing component below half its maximum can describe a visit near the end of the imported period. A measured dip below the trend threshold contributing less than one third of the leading value contribution can be called small when it ranks below second. These are wording rules only. Missing evidence and explicit zeros are distinguished. Totals and bands use unrounded inputs before the final two-decimal rounding.

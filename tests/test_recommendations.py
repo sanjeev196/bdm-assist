@@ -46,9 +46,16 @@ def test_snapshot_and_routes(tmp_path):
                    priority=first["priority"]["category"])["items"] == [first]
         assert get("outlets", priority="unknown")["total"] == 0
         assert get("outlets", sort="code", limit=1)["items"][0]["code"] == "OA0001"
+        ram = get("outlets/OA0307")["priority"]
+        assert (ram["score"], ram["category"]) == (24.88, "Low")
+        assert "small three-month dip" in ram["explanation"]
+        mobile = get("outlets/OA0521")["priority"]
+        assert mobile["score"] == 43.9 and "modest" in mobile["explanation"]
+        assert "no dated visit" in get("outlets/OA0807")["priority"]["explanation"]
         karpagam = get("outlets/OA0673")
         priority = karpagam["priority"]
         assert priority["score"] == 54.87 and priority["category"] == "High"
+        assert "36 days" in priority["explanation"]
         assert priority["source_date"] == "2026-06-25"
         assert len(priority["focus"]) == 1 and "margins" in priority["focus"][0]
         assert priority["contributions"]["decline"] == 0

@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 
 import assert from "node:assert/strict";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const dir = "data/reports/m4";
 mkdirSync(dir, { recursive: true });
@@ -44,6 +44,73 @@ try {
       .locator(".identity")
       .filter({ hasText: "Prakash M" })
       .press("Enter");
+    const sample = [
+      "OA0307",
+      "OA0521",
+      "OA0673",
+      "OA0002",
+      "OA0148",
+      "OA0807",
+      "OA0036",
+      "OA0816",
+      "OA0008",
+    ];
+    if (process.env.AUDIT_ALL) {
+      const expected = JSON.parse(
+        readFileSync(process.env.AUDIT_DIR + "/expected.json", "utf8"),
+      );
+      assert.equal(Object.keys(expected).length, 820);
+      const rendered = await p.evaluate(async (expected) => {
+        const result = {};
+        for (const [id, [category, sentence]] of Object.entries(expected)) {
+          location.hash = "outlets/" + id;
+          const el = await new Promise((resolve, reject) => {
+            const timeout = setTimeout(() => {
+              observer.disconnect();
+              reject(Error(id));
+            }, 10000);
+            const observer = new MutationObserver(() => {
+              const item = document.querySelector('[data-outlet="' + id + '"]');
+              if (item) {
+                clearTimeout(timeout);
+                observer.disconnect();
+                resolve(item);
+              }
+            });
+            observer.observe(document.body, { subtree: true, childList: true });
+          });
+          if (
+            !el.offsetHeight ||
+            el.innerText !== sentence ||
+            !el.previousElementSibling.innerText.startsWith(
+              category + " priority",
+            ) ||
+            el.nextElementSibling.innerText !== "Why follow up" ||
+            document.documentElement.scrollWidth > innerWidth ||
+            !/^[^.!?]+[.]$/.test(sentence) ||
+            /points|undefined|null|stopped buying/i.test(sentence)
+          )
+            throw Error(id + " " + el.innerText);
+          result[id] = el.innerText;
+        }
+        return result;
+      }, expected);
+      writeFileSync(
+        dir + "/sentences" + width + ".json",
+        JSON.stringify(rendered, null, 2),
+      );
+      console.log(
+        width,
+        Object.keys(rendered).length,
+        "profile sentences checked",
+      );
+    }
+    for (const id of sample) {
+      await p.goto("http://127.0.0.1:18085/#outlets/" + id);
+      const reason = p.locator('[data-outlet="' + id + '"]');
+      await reason.waitFor();
+      console.log(width, id, await reason.innerText());
+    }
     for (const id of ["OA0673", "OA0148", "OA0002", "OA0036", "OA0816"]) {
       await p.goto("http://127.0.0.1:18085/#outlets/" + id);
       await p.getByText(id, { exact: false }).first().waitFor();

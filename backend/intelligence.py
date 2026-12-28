@@ -133,6 +133,7 @@ def percentiles(values):
 
 
 class Priority(BaseModel):
+    explanation: str
     segment: str
     signals: list[str]
     score: float
@@ -145,6 +146,64 @@ class Priority(BaseModel):
     focus: list[str]
     evidence: str
     source_date: date | None
+
+
+def explain_priority(b, h, points, parts, rules):
+    """Describe the actual weighted drivers without treating missing rows as sales."""
+    if not b.total:
+        missing = ("There are no billing records" if all(m.value is None for m in b.series)
+                   else "There are no recorded purchases above ₹0")
+        if h.days_since is None:
+            return missing + " and no dated visit to base a priority on."
+        if not points["attention"]:
+            return missing + " and the last visit was logged on the final day of the records."
+        return missing + ", so only the time since the last logged visit counts."
+
+    drivers = sorted(points, key=points.get, reverse=True)
+    first, second = drivers[:2]
+    gap = b.series[-b.gap_months:] if b.gap_months else []
+    gap_reason = "the gap in billing records"
+    if gap and all(m.value == 0 for m in gap):
+        gap_reason = "consecutive months of ₹0 billing"
+    elif any(m.value == 0 for m in gap):
+        gap_reason = "a mix of missing bills and ₹0 months"
+    complete = all(m.value is not None for m in b.series[-6:])
+    reasons = {
+        "value": "past purchases compared with other local outlets",
+        "decline": "the drop in three-month billing" if complete else
+                   "lower three-month totals based on incomplete records",
+        "reactivation": gap_reason,
+        "attention": "time since the last logged visit",
+    }
+    if not points[first]:
+        return "The available purchase and visit records give no reason to raise priority."
+    lead = reasons[first][0].upper() + reasons[first][1:]
+    if h.days_since is None:
+        return lead + " matters most, and no dated visit is available."
+    if first == "reactivation":
+        if second == "attention" and points[second]:
+            if parts["value"] < 50 and parts["attention"] < 100:
+                return lead + " and time since the last logged visit raise priority, but past purchases were modest for this territory."
+            return lead + f" and the {h.days_since} days between the last logged visit and the end of the records drive this priority."
+        if parts["attention"] < 50:
+            return "Priority rises because of " + gap_reason + ", but a visit near the end of the log limits the urgency."
+    if first == "value":
+        if (points["decline"] and complete and abs(b.trend_pct) < rules.trend
+                and second != "decline" and points["decline"] < points[first] / 3):
+            return "Past purchases carry the most weight, but the small three-month dip in billing adds little urgency."
+        if second == "decline" and points[second]:
+            return "Past purchases and " + reasons[second] + " raise priority" + (
+                ", but a visit near the end of the log limits the urgency." if parts["attention"] < 50 else ".")
+        if not points["decline"]:
+            if b.trend_pct is None or b.positive_months < rules.min_positive:
+                return "Past purchases matter most, but there is too little billing history to score a decline."
+            if b.trend_pct >= 0:
+                return "Past purchases matter most, but the recorded three-month totals show no decline."
+    if first == "attention" and parts["value"] < 50:
+        return "Time since the last logged visit matters most, but past purchases were modest for this territory."
+    if points[second]:
+        return lead + " and " + reasons[second] + " are the main reasons to review."
+    return lead + " is the only factor raising priority."
 
 
 def recommend(b, h, rank, status, category, flags, rules=Rules()):
@@ -164,8 +223,9 @@ def recommend(b, h, rank, status, category, flags, rules=Rules()):
     decline = min(100, max(0, -trend)) if enough and not react else 0
     gap = min(100, 100*h.days_since/rules.gap_days) if h.days_since is not None else 0
     parts = dict(value=rank, decline=decline, reactivation=100 if react else 0, attention=gap)
-    score = round(sum(w*v for w, v in zip(rules.weights, parts.values(), strict=True))
-                  / sum(rules.weights), 2)
+    weighted = {k: w * parts[k] for k, w in zip(parts, rules.weights, strict=True)}
+    score = round(sum(weighted.values()) / sum(rules.weights), 2)
+    points = {k: v / sum(rules.weights) for k, v in weighted.items()}
     warnings = list(flags)
     confirm = status in ("Hold", "Inactive")
     if confirm:
@@ -212,8 +272,7 @@ def recommend(b, h, rank, status, category, flags, rules=Rules()):
                     category="High" if score >= rules.high_priority else
                     "Medium" if score >= rules.medium_priority else "Low",
                     components=parts, reasons=reasons, confirm_status=confirm,
-                    contributions={k: w * parts[k] / sum(rules.weights)
-                                   for k, w in zip(parts, rules.weights, strict=True)},
+                    contributions=points, explanation=explain_priority(b, h, points, parts, rules),
                     warnings=warnings, focus=focus, evidence=evidence, source_date=h.note_date)
 
 

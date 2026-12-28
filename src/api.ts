@@ -24,6 +24,7 @@ export type Card = Stop & {
   category: string | null;
   latest_value: number | null;
   priority: {
+    explanation: string;
     segment: string;
     evidence: string;
     source_date: string | null;

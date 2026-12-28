@@ -877,6 +877,9 @@ function Detail({
             {p.category} priority to review · {month(b.series[0].month)} –{" "}
             {month(b.latest.month)}
           </small>
+          <p className="priority-reason" data-outlet={o.code}>
+            {p.explanation}
+          </p>
           <h2>Why follow up</h2>
           <b>
             {b.total

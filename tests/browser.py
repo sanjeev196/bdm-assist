@@ -1,5 +1,8 @@
 """Run both browsers against independent imports. Never open the project DB."""
 import os
+import json
+from sqlalchemy.orm import Session
+from backend import api
 import subprocess
 import tempfile
 import threading
@@ -17,6 +20,14 @@ def run(width, folder):
     path = folder / "demo.sqlite"
     engine = database(path)
     ingest(engine, report=folder / "quality.json")
+    # Freeze only the imported read snapshot during the optional exhaustive DOM audit.
+    if os.getenv("AUDIT_ALL"):
+        with Session(engine) as session:
+            rows = api.dataset(session)
+        api.dataset = lambda session: rows
+        (folder / "expected.json").write_text(json.dumps({
+            o.code: [p.category, p.explanation] for o, _, _, p in rows
+        }), encoding="utf8")
     engine.dispose()
     app = create_app(path)
     app.mount("/", StaticFiles(directory="dist", html=True))
@@ -30,12 +41,14 @@ def run(width, folder):
             time.sleep(.1)
         if not server.started:
             raise RuntimeError("Test server failed to start")
-        subprocess.run(["node", "tests/browser.mjs"], check=True, env=dict(os.environ, WIDTH=str(width)))
+        subprocess.run(["node", "tests/browser.mjs"], check=True, env=dict(os.environ, WIDTH=str(width), AUDIT_DIR=str(folder)))
     finally:
         server.should_exit = True
         thread.join(10)
 
 
+original_dataset = api.dataset
 for width in [390, 1440]:
+    api.dataset = original_dataset
     with tempfile.TemporaryDirectory() as folder:
         run(width, Path(folder))
