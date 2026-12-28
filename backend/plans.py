@@ -81,7 +81,7 @@ def router(session):
         manager(s, code)
         if not 0 <= (end-start).days < 31:
             raise HTTPException(422, "Choose 1 to 31 days inclusive")
-        return s.execute(query.where(plans.c.bdm == code, plans.c.day.between(start, end))
+        return s.execute(query.where(plans.c.bdm == code, plans.c.status != "cancelled", plans.c.day.between(start, end))
                          .order_by(plans.c.day, plans.c.created, plans.c.id)).all()
 
     @api.post("", status_code=201)
@@ -91,19 +91,26 @@ def router(session):
             raise HTTPException(404, "Unknown outlet")
         key = uuid4().hex
         now = datetime.now(timezone.utc).isoformat()
+        cancelled = s.scalar(select(plans.c.id).where(plans.c.bdm == code,
+            plans.c.outlet == body.outlet, plans.c.day == body.day, plans.c.status == "cancelled"))
+        if cancelled:
+            return save(s, plans.update().where(plans.c.id == cancelled, plans.c.status == "cancelled")
+                        .values(status="planned", modified=now), cancelled)
         return save(s, plans.insert().values(id=key, bdm=code, **body.model_dump(),
                     status="planned", created=now, modified=now), key)
 
     @api.patch("/{key}")
     def move(code: str, key: str, body: Move, s=Depends(session)) -> Plan:
         manager(s, code)
-        return save(s, plans.update().where(plans.c.bdm == code, plans.c.id == key)
+        return save(s, plans.update().where(plans.c.bdm == code, plans.c.id == key, plans.c.status == "planned")
                     .values(day=body.day, modified=datetime.now(timezone.utc).isoformat()), key)
 
     @api.delete("/{key}", status_code=204)
     def remove(code: str, key: str, s=Depends(session)):
         manager(s, code)
-        if not s.execute(plans.delete().where(plans.c.bdm == code, plans.c.id == key)).rowcount:
+        if not s.execute(plans.update().where(plans.c.bdm == code, plans.c.id == key,
+                plans.c.status == "planned").values(status="cancelled",
+                modified=datetime.now(timezone.utc).isoformat())).rowcount:
             raise HTTPException(404, "Plan not found")
         s.commit()
 
