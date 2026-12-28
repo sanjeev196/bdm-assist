@@ -1,5 +1,4 @@
 import json
-from datetime import date
 
 from backend.intelligence import billing, calendar, history, percentiles, recommend
 

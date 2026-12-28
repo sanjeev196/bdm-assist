@@ -6,6 +6,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from .db import database, metadata
+from .api import router
 
 
 def create_app(path=None):
@@ -39,6 +40,7 @@ def create_app(path=None):
             raise HTTPException(503, "Database not ready") from None
         return {"status": "ok"}
 
+    app.include_router(router(session))
     return app
 
 

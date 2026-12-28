@@ -17,6 +17,8 @@ class Rules:
     inactive: int = 2
     high_value: float = 75
     gap_days: int = 30
+    high_priority: float = 50
+    medium_priority: float = 25
     weights: tuple = (.30, .25, .25, .20)
 
 
@@ -186,7 +188,12 @@ def recommend(b, h, rank, status, category, flags, rules=Rules()):
         focus.append("Review performance and upcoming order requirements")
     if h.margin_remark:
         focus.append(f"Revisit unverified remark “{h.margin_remark}”")
-    focus.append(f"Ask about current demand for this {category or 'retail'} outlet")
+    focus.append({
+        "Premium Reseller": "Ask which premium models customers are requesting",
+        "Mobile Specialist": "Discuss demand by handset model and storage size",
+        "General Trade": "Ask which phone price bands draw local interest",
+        "Multi-Yard": "Ask how demand varies across selling locations",
+    }.get(category, "Ask about current local demand"))
     reasons = [f"Observed total {b.total}, territory percentile {rank:.1f}",
                f"Three-month change {trend:.1f}%" if enough else "Trend evidence insufficient",
                f"{b.positive_months} positive months, trailing gap {b.gap_months} months",
@@ -194,7 +201,8 @@ def recommend(b, h, rank, status, category, flags, rules=Rules()):
     if react:
         reasons.append("Reactivation replaces decline points")
     return Priority(segment=signals[0], signals=signals, score=score,
-                    category="High" if score >= 50 else "Medium" if score >= 25 else "Low",
+                    category="High" if score >= rules.high_priority else
+                    "Medium" if score >= rules.medium_priority else "Low",
                     components=parts, reasons=reasons, confirm_status=confirm,
                     warnings=warnings, focus=focus[:5])
 

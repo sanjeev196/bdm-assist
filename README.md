@@ -1,6 +1,6 @@
 # BDM Assist
 
-Intersect's twelve BDMs need to decide which outlets to visit and prepare for productive discussions. Milestone 1 supplies a repeatable data foundation and a health API. The field interface, prioritization, new visits, corrections, confirmation and Docker delivery are deferred. See [the assignment](TASK.md), [roadmap](GOALS.md) and [data inspection](DATA-PROFILE.md).
+Intersect's twelve BDMs need to decide which outlets to visit and prepare for productive discussions. Milestones 1 and 2 supply ingestion, health checks and explainable outlet ranking. The field interface, new visits, corrections, confirmation and Docker delivery are deferred. See [the assignment](TASK.md), [roadmap](GOALS.md) and [data inspection](DATA-PROFILE.md).
 
 ## Windows setup
 
@@ -48,4 +48,23 @@ Each complete snapshot is compared by key in one SQLite transaction. New keys ar
 
 Territory is inferred from unique town matches. Shared locations remain separate. COD differs from zero-day credit. Missing billing means no recorded row. Use July 2026 as the current snapshot reference, recomputed from valid months on import. Neither status nor billing establishes debt. Legacy entries cannot verify visits or conversations. No retailer was contacted. See [data inspection](DATA-PROFILE.md) for aliases, formats, anomalies and review counts.
 
-Next, after approval, design explainable territory-specific billing analysis and discuss priority weights before implementing scoring.
+## Intelligence API
+
+Use the same ingestion and startup commands above. See [business rules and real examples](BUSINESS-RULES.md). All routes below use GET. The demo has no authentication. Keep it local since profiles include contact information.
+
+| Route | Result |
+|---|---|
+| /api/bdms | Demo code, name and territory |
+| /api/bdms/BDM001/summary | Counts, observed value, units, segment and priority distributions |
+| /api/outlets?bdm_code=BDM001&limit=1 | First Chennai recommendation OA0159 with score 51.62 |
+| /api/outlets/OA0006 | Contact, terms, status, quality, history, billing and priority with suggested focus |
+| /api/outlets/OA0006/billing | Series and comparisons including null July observation |
+| /api/outlets/OA0006/visits | Unverified history newest first |
+
+List filters are bdm_code, territory, category, segment, priority and search (all words across code, name and town). Use canonical labels. Sort with sort=priority or value descending, name or code ascending. Both lists return total and items. Use offset from zero and limit 1–100 (default 25). Unknown identifiers return 404. Invalid pagination returns 422. Example summary excerpt follows.
+
+~~~json
+{"outlets":61,"month":"2026-07","latest_positive":21,"latest_value":26520000,"average_score":24.13}
+~~~
+
+The read service recomputes a snapshot using three bulk reads for intelligence. This suits the current dataset. Next integrate a mobile BDM selector, territory summary, ranked cards and detail views after approval.
