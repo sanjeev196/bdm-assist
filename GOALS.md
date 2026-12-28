@@ -5,12 +5,12 @@ Build a BDM-first tool for outlet prioritization, weekly beats, guided visits an
 |---|---|---|
 | 1 Data foundation | Complete | Inspect all four CSVs, preserve originals, implement deterministic cleaning, transactional repeatable import, quality reports, SQLite constraints, working health endpoints, executed tests and documented commands |
 | 2 Business intelligence | Complete | Territory-filtered outlets, latest-billing-month metrics, explainable segmentation and ranking via API |
-| 3 BDM interface | Pending | Mobile outlet discovery, profiles, legacy visit history and weekly beat planning |
+| 3 BDM interface | In progress | Mobile outlet discovery, profiles, legacy visit history and weekly beat planning |
 | 4 Visit workflow | Pending | Guided discussions, attempted vs completed visit outcomes, persistent commitments and follow-ups |
 | 5 Trust and data quality | Pending | Audited corrections, GPS evidence with graceful fallback, retailer confirmation meeting the criteria below |
 | 6 Integration and delivery | Pending | End-to-end verification, responsive UI, deployment and demo instructions. Add management visibility if feasible |
 
-Milestone 1 verified through live health checks. Milestone 2 verified. Await direction before Milestone 3. Frontend and all visit workflows are deferred. Native apps, paid APIs and advanced routing are excluded. Prioritize a reliable BDM workflow ahead of management visibility.
+Milestone 1 verified through live health checks. Milestone 2 verified. Beat API verified. Frontend underway. Visit capture deferred. Native apps, paid APIs and advanced routing are excluded. Prioritize a reliable BDM workflow ahead of management visibility.
 
 ## Milestone 5 retailer confirmation
 - Target an under-30-second visit-specific page. Allow the retailer to confirm or dispute physical presence, acknowledge the visit purpose, select the topics actually discussed, and confirm or dispute each agreed commitment and follow-up date.

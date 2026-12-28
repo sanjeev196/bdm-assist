@@ -68,3 +68,4 @@ List filters are bdm_code, territory, category, segment, priority and search (al
 ~~~
 
 The read service recomputes a snapshot using three bulk reads for intelligence. This suits the current dataset. Next integrate a mobile BDM selector, territory summary, ranked cards and detail views after approval.
+Beat API under /api/bdms/{code}/plans supports GET with inclusive start and end (YYYY-MM-DD, 1–31 days), POST with outlet and day, PATCH /{id} with day and DELETE /{id}. FastAPI startup adds the table if missing.

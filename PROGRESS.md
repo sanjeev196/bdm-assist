@@ -15,3 +15,6 @@ Next action is to await authorization for Milestone 2. Then review the aliases, 
 ## Milestone 2 intelligence verified
 Rechecked all supplied counts against SQLite. Snapshot covered 820 outlets, including 5 with short gaps requiring review. Three tests passed with .venv\Scripts\python.exe -m pytest tests/test_intelligence.py -q. Next expose and validate read APIs.
 Milestone 2 complete. Service checkpoint 4c6c456. All six read routes returned 200 against the real database through TestClient. Verified 820 profiles, 286 cross-territory visits, independent Chennai totals and seven traces in BUSINESS-RULES.md. Full pytest suite passed twice (13 tests, latest 12.48s, one Starlette/AnyIO warning). No schema changes. Next await authorization for Milestone 3 and review provisional thresholds with the user before integrating ranked cards.
+
+## Milestone 3 in progress
+Scoring reviewed, no weights changed. Plan API and decision record implemented. Full tests initially interrupted by C drive capacity. Using TEMP and TMP under .runtime/tmp on E yielded 14 passes in 7.04s. Next build React screens and verify in Edge.

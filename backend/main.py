@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from .db import database, metadata
 from .api import router
+from .plans import plans, router as plan_router
 
 
 def create_app(path=None):
@@ -14,6 +15,7 @@ def create_app(path=None):
 
     @asynccontextmanager
     async def lifespan(app):
+        plans.create(engine, checkfirst=True)
         yield
         engine.dispose()
 
@@ -34,6 +36,9 @@ def create_app(path=None):
             if conn.exec_driver_sql("PRAGMA foreign_keys").scalar() != 1:
                 raise HTTPException(503, "Database not ready")
             for table in metadata.sorted_tables:
+                if table is plans:
+                    current.execute(select(table).limit(1))
+                    continue
                 if current.execute(select(table).limit(1)).first() is None:
                     raise HTTPException(503, "Database not ready")
         except SQLAlchemyError:
@@ -41,6 +46,7 @@ def create_app(path=None):
         return {"status": "ok"}
 
     app.include_router(router(session))
+    app.include_router(plan_router(session))
     return app
 
 

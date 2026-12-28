@@ -54,3 +54,24 @@ Values in thousands of source units, dash means absent. Independent SQL counts c
 | OA0024 | 1027 395 1027 1548 682 632 | 27.5/42 | 6 | 65.48 / 0 / 0 / 20 | 23.64 | Inactive with July billing |
 
 For OA0006 the three-month totals fall from 3,271 to 1,533. The ratio gives a 53.13% observed decline even though July has no row and the monthly change is unknown. Value adds 23.625 points, decline about 13.283 and attention about 5.333. OA0001 instead earns 25 reactivation points, zero decline points, 7.727 value points and two attention points.
+
+## Milestone 3 calibration
+
+Decline and reactivation are mutually exclusive for points. The upper bound is 30 + 25 + 20 = 75. Finite positive midranks fall below 100, so 75 is a limiting ceiling. Actual maximum 64.21. Keep the thresholds for now and rank across all bands since High alone misses two territories entirely.
+
+| BDM | High | Medium | Low | Min | Max |
+|---|---:|---:|---:|---:|---:|
+|001|1|32|28|0.67|51.62|
+|002|2|32|33|0.67|54.87|
+|003|5|43|33|1.33|53.37|
+|004|0|31|24|0.67|43.90|
+|005|7|40|33|0.67|57.42|
+|006|2|28|21|0.67|57.09|
+|007|2|30|32|0.67|64.21|
+|008|6|38|41|0|59.39|
+|009|2|29|42|0.67|60|
+|010|4|31|31|0|55.43|
+|011|4|35|31|0.67|55.36|
+|012|0|28|39|1.33|47.71|
+
+All five Review history outlets had previous purchases and one month without observed positive billing. July recorded zero for OA0148 (trend −16.02%), OA0448 (−5.32%) and OA0658 (−15.69%). July is missing for OA0540 (+12.06%) and OA0672 (+108.06%). None meets the decline or two-month gap rule. Even strong aggregate growth requires current buying for Growing.

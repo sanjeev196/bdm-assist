@@ -18,6 +18,7 @@ class Manager(BaseModel):
 
 
 class Card(BaseModel):
+    availability: bool
     code: str
     name: str | None
     town: str | None
@@ -91,7 +92,8 @@ def find(s, code):
 
 
 def card(o, b, h, p):
-    return Card(**o._mapping, latest_value=b.latest.value, last_visit=h.last, priority=p)
+    return Card(**o._mapping, latest_value=b.latest.value, last_visit=h.last, priority=p,
+                availability=bool(h.closed or h.unavailable))
 
 
 def router(session):
@@ -143,6 +145,7 @@ def router(session):
     def profile(outlet_code: str, s=Depends(session)) -> Profile:
         o, b, h, p = find(s, outlet_code)
         return Profile(**o._mapping, billing=b, history=h, priority=p,
+                       availability=bool(h.closed or h.unavailable),
                        latest_value=b.latest.value, last_visit=h.last)
 
     @api.get("/outlets/{outlet_code}/billing")
