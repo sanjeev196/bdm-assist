@@ -1,6 +1,6 @@
 # BDM Assist
 
-Intersect's twelve BDMs need to decide which outlets to visit and prepare for productive discussions. Milestones 1 and 2 supply ingestion, health checks and explainable outlet ranking. The field interface, new visits, corrections, confirmation and Docker delivery are deferred. See [the assignment](TASK.md), [roadmap](GOALS.md) and [data inspection](DATA-PROFILE.md).
+Intersect's twelve BDMs need to decide which outlets to visit and prepare for productive discussions. Milestones 1 and 2 supply ingestion, health checks and explainable outlet ranking. Milestone 3 adds the field interface and weekly planning. Visit capture, corrections, confirmation and Docker delivery are deferred. See [the assignment](TASK.md), [roadmap](GOALS.md) and [data inspection](DATA-PROFILE.md).
 
 ## Windows setup
 
@@ -35,7 +35,7 @@ Open [application health](http://127.0.0.1:8000/health), [database health](http:
 
 Supply all four CSVs together under data/raw with their original headers. The command reads them without editing, profiles and validates with Pandas, and creates data/bdm.sqlite3. To use another local database set $env:BDM_DB to a file path in an existing folder before ingestion and startup. The latest successful report is data/reports/quality.json. It contains local source information including remarks. Keep the report and database private and out of Git.
 
-SQLAlchemy Core defines four SQLite tables. FastAPI uses request-scoped SQLAlchemy sessions. Every engine connection enables foreign keys.
+SQLAlchemy Core defines four source tables and a separate beat_plans table. FastAPI uses request-scoped SQLAlchemy sessions. Every engine connection enables foreign keys.
 
 - bdms uses code as primary key and stores name, territory, phone, joined and flags.
 - outlets uses code as primary key and stores identity, category, owner, contact, onboarding, credit kind and days, coordinates, raw and normalized master status, flags and inferred_bdm referencing bdms.
@@ -67,5 +67,35 @@ List filters are bdm_code, territory, category, segment, priority and search (al
 {"outlets":61,"month":"2026-07","latest_positive":21,"latest_value":26520000,"average_score":24.13}
 ~~~
 
-The read service recomputes a snapshot using three bulk reads for intelligence. This suits the current dataset. Next integrate a mobile BDM selector, territory summary, ranked cards and detail views after approval.
+The read service recomputes a snapshot using three bulk reads for intelligence. This suits the current dataset. The React client uses these responses directly.
 Beat API under /api/bdms/{code}/plans supports GET with inclusive start and end (YYYY-MM-DD, 1–31 days), POST with outlet and day, PATCH /{id} with day and DELETE /{id}. FastAPI startup adds the table if missing.
+
+## Run the field app
+
+Use Node 24 and npm 11. After Python setup and ingestion above, start Uvicorn on port 8000. From the repository root in a second PowerShell window run the following. Skip npm ci if dependencies are already installed.
+
+~~~powershell
+npm ci
+npm run dev -- --host 127.0.0.1
+~~~
+
+Open http://127.0.0.1:5173 (or the printed Vite port). Choose a demo BDM. Use Home, Outlets and My Beat. Switch using the account control. Vite proxies /api to port 8000. Keep both services local. No production login or deployment is included. See [decision record and demo script](DECISIONS.md).
+
+For limited space on C, run these commands first in each PowerShell session to keep temporary files in the ignored workspace directory.
+
+~~~powershell
+New-Item -ItemType Directory -Force .runtime/tmp
+$env:TEMP="$PWD\.runtime\tmp"
+$env:TMP=$env:TEMP
+$env:npm_config_cache="$PWD\.runtime\npm"
+~~~
+
+### Frontend checks
+
+~~~powershell
+npm run check
+npm run build
+.venv\Scripts\python.exe -m tests.browser
+~~~
+
+The last command needs installed Microsoft Edge and a populated default data/bdm.sqlite3. It runs Vite and Uvicorn on 5175 and 18085 using a temporary SQLite copy. Use a snapshot without prior demo stops on the test dates. Screenshots under data/reports/screens may contain synthetic contact details. Keep these private. Run the backend suite separately with the pytest command above.

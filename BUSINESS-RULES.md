@@ -75,3 +75,4 @@ Decline and reactivation are mutually exclusive for points. The upper bound is 3
 |012|0|28|39|1.33|47.71|
 
 All five Review history outlets had previous purchases and one month without observed positive billing. July recorded zero for OA0148 (trend −16.02%), OA0448 (−5.32%) and OA0658 (−15.69%). July is missing for OA0540 (+12.06%) and OA0672 (+108.06%). None meets the decline or two-month gap rule. Even strong aggregate growth requires current buying for Growing.
+Planning uses Asia/Kolkata dates and Monday through Sunday weeks. A plan remains planned until moved or removed. Suppress already scheduled same-day stops from the three suggested cards without changing underlying scores. Allow other dates and explicit cross-territory discovery. Any recorded closure or owner absence prompts an availability reminder.

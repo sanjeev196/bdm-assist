@@ -11,3 +11,4 @@ After each meaningful step, run relevant tests and record actual results in PROG
 Use backend.db.database for SQLite connections. Keep the four SQLAlchemy Core source tables separate from future edits. Import complete snapshots with python -m backend.ingest. Conflicting stored keys abort the transaction.
 Keep intelligence derived in backend/intelligence.py. Compute ranks across full inferred territories before filtering. Preserve missing observations alongside zero values.
 Read DECISIONS.md on resume and maintain it whenever meaningful product or architecture decisions change through all remaining milestones. Follow its maintenance section and distinguish provisional rules, implemented behaviour and planned work.
+The frontend uses React, TypeScript, Vite and Tailwind in src. Keep planning dates in India calendar days. Use npm run check, npm run build and the isolated tests.browser workflow in README.md for interface changes.

@@ -62,7 +62,7 @@ Use this alongside [the assignment](TASK.md), [source inspection](DATA-PROFILE.m
 
 ## Milestone 3
 
-### D10 · Persist planned intent · Backend implemented
+### D10 · Persist planned intent · Implemented and verified
 
 **Problem and evidence** — TASK.md asks BDMs to plan weekly beats. A planned stop is distinct from an unverified historical log.
 **Choice and rationale** — backend/plans.py adds an independent SQLite table. Local-only storage would tie plans to one browser. A unique manager/outlet/day allows repeats on other dates. Scoped PATCH retains identity. DELETE removes a plan.
@@ -75,3 +75,23 @@ Guided attempts versus completed discussions, structured commitments, audited co
 ## Maintenance
 
 Keep stable decision IDs. When a choice changes, mark the old record superseded and link its replacement. Include status, problem, source evidence, alternatives considered, choice and rationale, trade-offs, code references and actual validation or pending checks. Update this record in the same milestone checkpoint.
+
+### D11 · Field navigation and identity · Implemented for demo
+
+**Problem and evidence** — Twelve BDMs need quick access to their own plan. TASK.md prioritises field use and short interactions.
+**Choice and rationale** — src/main.tsx uses a real BDM picker, local identity, hash routes, three navigation links and a per-manager tab date. React state and src/api.ts suffice without a global state package. Omit Actions until real tasks exist. The calendar uses India time and Monday to Sunday weeks.
+**Limit and check** — Switching is unrestricted. No authentication or offline editing. tests/browser.mjs exercised Chennai, refresh and Madurai in Edge at 390 and 1440 pixels. These are viewport tests, not field trials.
+
+### D12 · Show reasons and missing evidence · Implemented
+
+**Problem and evidence** — BDM004 and BDM012 have no High outlets. OA0159 has no July bill, Inactive status and two months without observed positive billing.
+**Choice and rationale** — Show ranked stops across bands, with prompts and warnings ahead of numerical components. Use Recharts bars with monthly text values instead of connecting absent observations. Preserve the ability to browse other territories and show eligibility advice rather than enforcing an unconfirmed policy.
+**Limit and check** — The score does not know live account changes. Code lives in src/main.tsx under Recommendations, Outlet and Detail. The OA0159 browser trace showed missing June and July, the original status and unverified history. See PROGRESS.md for repeat checks.
+
+## Five-minute walkthrough
+
+1. **0–1 minute** — Open the OA0159 row in data/raw/outlets.csv. Point out the Inactive master label. Explain unique codes and why status stays intact.
+2. **1–2 minutes** — Choose Sundar R, Chennai. Separate today's plan from July 2026 billing. Search OA0159 and expand the priority reasons.
+3. **2–3 minutes** — Show May's last positive billing, missing June and July, the eligibility warning and the historical closure. Explain why reactivation suppresses decline points. No conversation is verified.
+4. **3–4 minutes** — In a demo database, schedule a tentative stop, move it, refresh and reopen it. Explain the unique manager/outlet/day key and distinguish planned from completed.
+5. **4–5 minutes** — Explain why GPS alone cannot identify 40 co-located outlets. Show the regression checks and discuss one deliberately deferred feature, such as route optimisation. It would require better location evidence and field validation.
