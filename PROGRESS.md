@@ -33,6 +33,23 @@ After revision pytest passed 15 tests in 10.45s (Starlette warning), npm run che
 ## M4 priority label refinement
 D20 implemented. Pytest passed 15 tests in 11.88s with the existing Starlette warning. npm run check and npm run build passed with Lucide directive and bundle size warnings. Isolated Edge AUDIT_ALL mode verified 820 rendered sentences at each of 390x844 and 1440x960, including one sentence, placement, width and matching score category. Inspected OA0307, OA0521, OA0673, OA0002, OA0148, OA0807, OA0036, OA0816 and OA0008. Recalculation matched 388 Low, 397 Medium and 35 High. Next collect developer feedback on the sentences and decide whether to revisit gap weighting separately. Await direction before M5.
 
+## Milestone 4 phone LAN preview fix
+Opening an outlet called crypto.randomUUID during render. The phone's HTTP origin does
+not expose that method. Visit IDs are now generated on demand with getRandomValues,
+and retries reuse the same ID. Added a regression setup to exercise both isolated
+browser viewports without randomUUID. TypeScript and production build passed with
+existing bundle warnings. The isolated browser runner failed twice before Edge with
+"Test server failed to start". Phone confirmation and the verified local checkpoint
+are pending. Refresh the LAN preview and open an outlet to confirm the fix.
+
 ## M5 outlet correction slice complete
 The developer confirmed the profile and priority explanation on LAN HTTP. No physical-phone draft creation, resumption or correction acceptance is claimed. The previous runner startup issue did not recur. Initial correction test passed in 3.95s. After fixing the proposal selector, all 16 pytest tests passed in 14.81s including forced rollback and shared locations. npm run check and npm run build passed with Lucide and 686.21 kB bundle warnings. python -m tests.browser passed fresh imports at 390x844 and 1440x960 including keyboard validation, pending status, refresh, audit, visit drafts and actions. The existing LAN workaround and randomUUID regression were left in the working tree. Prepared .runtime/correction-demo.sqlite3 and verified its health and empty history. Production data was not used for simulated writes.
 Next test OA0673 manually in the isolated LAN demo and await direction before GPS evidence or retailer confirmation. No approval workflow exists.
+
+## Billing chart labels
+Phone feedback on OA0294 identified ambiguous blank columns. The chart now labels Mar and Apr Missing and Feb ₹0 directly under the months, and removes the shaded tooltip cursor. Raw data and scoring are unchanged. The regression targets both viewports in the isolated browser workflow.
+
+## Intersect release freeze
+Preserved and included the existing LAN UUID fallback and zero/missing chart work. Tested python run.py on Windows with Python 3.13.14 on PATH and Node 24.15.0 in a fresh git checkout-index export under .runtime/submission. Started with only raw CSVs in data, no environment, dependencies, build or database in the checkout. Package caches could be reused. A redundant earlier checkout lost the port race. Confirmed the serving process came from submission and compared all launch sources and CSVs with the working tree after newline normalization. Verified /health/db, 12 BDMs, 820 outlets, 2142 billing rows, 5904 imported visits and zero new activity. Edge at 390 and 1440 selected Prakash M in Madurai, searched OA0673, opened Karpagam Cellpoint, checked High, 54.87, ₹4.64 lakh, three missing months and navigated to My Visits on port 8765. Stopped the test server.
+
+Clean environment pytest passed 16 tests in 23.31s. npm run check and npm run build passed. Starlette deprecation and Lucide directive and bundle warnings remain. Initial browser runs timed out locating Missing under the chart axis group. Inspected SVG text, switched the regression to visible tspan labels and reran python -m tests.browser successfully on isolated databases at 390x844 and 1440x960 including visit, correction and chart checks. No scoring change. No remote configured. Keep features frozen pending submission.

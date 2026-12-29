@@ -368,10 +368,14 @@ export function Field({
   const past = visits.filter((v) => v.finished);
   const [busy, wait] = useState(false),
     [err, fail] = useState("");
-  const key = useRef(crypto.randomUUID());
+  const key = useRef<string | null>(null);
   async function start() {
     wait(true);
     try {
+      key.current ??= Array.from(
+        crypto.getRandomValues(new Uint8Array(16)),
+        (byte) => byte.toString(16).padStart(2, "0"),
+      ).join("");
       await request(desk.base + "/visits", "POST", {
         outlet: o.code,
         plan: plan || null,

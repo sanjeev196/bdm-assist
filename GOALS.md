@@ -8,9 +8,9 @@ Build a BDM-first tool for outlet prioritization, weekly beats, guided visits an
 | 3 BDM interface | Complete | Mobile outlet discovery, profiles, legacy visit history and weekly beat planning |
 | 4 Visit workflow | Complete | Guided discussions, attempted vs completed visit outcomes, persistent commitments and follow-ups |
 | 5 Trust and data quality | In progress | Audited corrections, GPS evidence with graceful fallback, retailer confirmation meeting the criteria below |
-| 6 Integration and delivery | Pending | End-to-end verification, responsive UI, deployment and demo instructions. Add management visibility if feasible |
+| 6 Integration and delivery | Local reviewer launch verified, wider deployment deferred | End-to-end verification, responsive UI, deployment and demo instructions. Add management visibility if feasible |
 
-Milestone 1 verified through live health checks. Milestone 2 verified. Milestone 3 verified in Edge. Milestone 4 verified in Edge. Human acceptance pending. Await direction for Milestone 5. Native apps, paid APIs and advanced routing are excluded. Prioritize a reliable BDM workflow ahead of management visibility.
+Milestone 1 verified through live health checks. Milestone 2 verified. Milestone 3 verified in Edge. Milestone 4 verified in Edge. Human acceptance pending. Feature development is frozen after the Milestone 5 corrections slice for Intersect review. Native apps, paid APIs and advanced routing are excluded. Prioritize a reliable BDM workflow ahead of management visibility.
 
 ## Milestone 5 retailer confirmation
 - Target an under-30-second visit-specific page. Allow the retailer to confirm or dispute physical presence, acknowledge the visit purpose, select the topics actually discussed, and confirm or dispute each agreed commitment and follow-up date.

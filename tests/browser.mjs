@@ -17,6 +17,10 @@ try {
   ]) {
     if (width !== Number(process.env.WIDTH)) continue;
     const p = await browser.newPage({ viewport: { width, height } });
+    // Loopback is treated as secure. Simulate the missing API on phone LAN HTTP.
+    await p.addInitScript(() => {
+      Object.defineProperty(window.crypto, "randomUUID", { value: undefined });
+    });
     p.setDefaultTimeout(15000);
     p.on("response", (r) => {
       if (r.status() >= 400) console.log(r.url(), r.status());
@@ -111,6 +115,16 @@ try {
       await reason.waitFor();
       console.log(width, id, await reason.innerText());
     }
+    await p.goto("http://127.0.0.1:18085/#outlets/OA0294");
+    const billing = p.locator("details").filter({
+      has: p.locator("summary").filter({ hasText: "Billing history" }),
+    });
+    await billing.locator("summary").click();
+    const labels = billing.locator("svg.recharts-surface tspan:visible");
+    const missing = labels.filter({ hasText: /^Missing$/ });
+    await missing.first().waitFor();
+    assert.equal(await missing.count(), 2);
+    assert.equal(await labels.filter({ hasText: /^₹0$/ }).count(), 1);
     for (const id of ["OA0673", "OA0148", "OA0002", "OA0036", "OA0816"]) {
       await p.goto("http://127.0.0.1:18085/#outlets/" + id);
       await p.getByText(id, { exact: false }).first().waitFor();

@@ -16,5 +16,20 @@ Codex also fixed loss of the selected plan day on profile reload, a stale notifi
 The developer flagged Karpagam Cellpoint. Codex reproduced the 100% decline headline despite missing May–July rows, repeated generic questions and the draft scroll jump. Removed unsupported comparisons, preserved source dates and added an explicit resume control. TypeScript caught a misplaced JSX parenthesis during implementation. Fixed before browser verification. Human acceptance remains pending.
 The developer identified a distinction the previous AI revision missed. Why follow up explained billing but left the label unexplained. Codex traced weighted contributions and added a shared sentence with regression cases. The score policy remains provisional.
 
+Codex traced the phone's blank outlet page to a render-time crypto.randomUUID call.
+The prior loopback browser checks exposed that API, so they missed its absence on LAN HTTP.
+Visit creation now generates a stable request ID on first use with getRandomValues.
+The isolated browser regression removes randomUUID before loading the app.
+
 ## M5 corrections
 Codex implemented the audit overlay and internal form. The first mobile run could not find the proposal select by exact label text. Selecting by accessible role and name and waiting for focus restoration fixed the test. Corrected a stale validation warning on edit. The final suite passed at both Edge widths. The developer confirmed phone profile opening and priority display only. Physical-device drafts and corrections remain unverified.
+
+The phone review showed that the billing chart's empty bars looked the same for missing and zero data, and the tooltip highlighted empty columns like bars. Codex labeled missing and zero months directly below their chart ticks and removed the shaded tooltip cursor. The OA0294 browser assertion checks both states.
+
+## Intersect submission and a mistake found in review
+
+OpenAI Codex inspected the CSVs, implemented the Python and React workflows, wrote tests and prepared the local launcher and documentation. A concrete error surfaced when reviewing Karpagam Cellpoint (OA0673). The AI-built UI reported a 100% decline and suggested orders had paused. It treated an empty three-month window like a measured zero.
+
+Filtering data/raw/billing-monthly.csv for OA0673 gives exactly three rows. February 2026 has ₹1,24,000, March ₹1,36,000 and April ₹2,04,000. There are no May, June or July rows. The earlier total is ₹4,64,000, but there is no measured later total to justify a percentage decline. The revised profile names the missing months, shows the dated recorded total and prompts the BDM to check with the outlet. The chart distinguishes Missing from ₹0. The browser regression rejects a 100% decline for OA0673 and checks both chart states on OA0294. The billing gap still contributes to review priority. The submission packaging leaves that scoring policy unchanged.
+
+Codex verified the Windows launch in a fresh checkout with the four tracked CSVs, ran 16 backend tests, TypeScript checks and a production build, and used Playwright with Edge for the reviewer path and isolated workflows. An initial selector missed visible chart labels. Inspecting SVG text and testing the visible text spans resolved it at both widths.

@@ -1028,9 +1028,22 @@ function Detail({
               <BarChart data={b.series}>
                 <XAxis
                   dataKey="month"
-                  tickFormatter={(s) => month(s).split(" ")[0]}
+                  interval={0}
+                  height={40}
+                  tick={({ x, y, payload }) => {
+                    const record = b.series.find((m) => m.month === payload.value);
+                    const status = record?.state === "missing"
+                      ? "Missing"
+                      : record?.state === "zero" ? money(0) : null;
+                    return (
+                      <text x={x} y={y} textAnchor="middle" fill="currentColor" fontSize={11}>
+                        <tspan x={x} dy={10}>{month(payload.value).split(" ")[0]}</tspan>
+                        {status && <tspan x={x} dy={13}>{status}</tspan>}
+                      </text>
+                    );
+                  }}
                 />
-                <Tooltip formatter={(v) => money(Number(v))} />
+                <Tooltip cursor={false} formatter={(v) => money(Number(v))} />
                 <Bar dataKey="value" fill="#087667" radius={[5, 5, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>

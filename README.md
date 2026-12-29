@@ -1,10 +1,38 @@
 # BDM Assist
 
-Intersect's twelve BDMs need to decide which outlets to visit and prepare for productive discussions. Milestones 1 and 2 supply ingestion, health checks and explainable outlet ranking. Milestone 3 adds the field interface and weekly planning. Milestone 4 adds guided visits and Actions. Milestone 5 adds internal corrections. Confirmation and Docker delivery are deferred. See [the assignment](TASK.md), [roadmap](GOALS.md) and [data inspection](DATA-PROFILE.md).
+Plan a week of outlet visits, prepare for a conversation and track what was agreed. Start with the BDM's territory, then open an outlet to see the evidence behind its priority.
+
+## Run the Intersect demo
+
+Install Python 3.13 with pip and venv (`python` on PATH), Node.js 24 with npm 11, and use a modern browser. Allow internet access to PyPI and the npm registry, a writable checkout and a free localhost port 8765. From the repository root run
+
+```sh
+python run.py
+```
+
+When Uvicorn starts, open [BDM Assist](http://127.0.0.1:8765/). No account, API keys, separate server or manual data download required. The command creates .venv, installs dependencies, builds the UI, imports the four supplied synthetic CSVs in [data/raw](data/raw) and serves the UI and API together. Ctrl+C stops it. Repeat launches reinstall frontend dependencies and preserve your work in the ignored data/review.sqlite3. The launcher always uses this review database, even if BDM_DB is set. Use a fresh checkout for an empty activity log.
+
+1. Select **Prakash M — Madurai**. Open **Outlets**, search **OA0673** and open **Karpagam Cellpoint**.
+2. Check **High** priority and expand **View priority calculation** for 54.87 points. **Why follow up** and **Billing history** show ₹4.64 lakh recorded in February–April 2026. May–July have no rows. Ask what happened before drawing conclusions.
+3. Choose **Plan visit**, pick a date and save. Open **My Visits** for that week. You can also start an unscheduled visit, save a draft and resume it.
+
+## What I assumed
+
+Territory matching approximates assignment. Legacy visits are unverified. The priority score helps decide what to review using the supplied reporting period. Gaps can raise priority even though missing records say nothing conclusive about orders. Recorded zero is a separate state. Shared coordinates cannot identify a counter and credit terms cannot establish outstanding debt.
+
+## What I left out
+
+I focused on preparing, recording and following up on a conversation. GPS alone cannot prove a conversation happened, so location evidence and retailer confirmation are deferred. Official corrections stay pending because there is no approval workflow. The BDM selector is for demonstration only. There is no login, production access control, offline sync, Docker image or management dashboard. Keep this local and use fictional entries.
+
+## What I would do next
+
+Pilot the visit flow with BDMs and check priority weights against actual outcomes, especially the effect of sparse records. Validate assignments, add authenticated roles and approvals, then test optional visit-specific retailer feedback with privacy safeguards. A missed response should carry no penalty.
+
+See [the assignment](TASK.md), [AI usage](AI-USAGE.md), [decisions](DECISIONS.md) and [data inspection](DATA-PROFILE.md). The sections below are optional developer workflows.
 
 ## Windows setup
 
-Run PowerShell in the repository root. On a fresh checkout with Python 3.13 on PATH, verify the version before creating the environment. The existing workspace already has .venv with Python 3.13.14.
+Run PowerShell in the repository root. On a fresh checkout with Python 3.13 on PATH, verify the version before creating the environment.
 
 ~~~powershell
 python --version
@@ -115,11 +143,17 @@ Restart FastAPI after updating. Startup creates the additional tables. Open My V
 Internal endpoints under /api/bdms/{code} include GET /work, POST /visits with a fresh client id, outlet and optional plan, PUT /visits/{id} with the draft or ?finish=true, and PATCH /actions/{id} with status, due and resolution. See /docs for schemas. /work includes private records for the selected demo BDM. Never expose it to retailers. Separate devices can overwrite an open draft. Work history is loaded as a whole for this demo.
 For the exhaustive priority display audit, run npm run check and npm run build, then set $env:AUDIT_ALL="1" before .venv\Scripts\python.exe -m tests.browser. This caches the immutable imported snapshot within each temporary test run. Rendered sentences are saved under data/reports/m4. Remove-Item Env:AUDIT_ALL restores standard test mode.
 
+### Phone preview
+Keep the backend running on the laptop. On a trusted Wi-Fi network, start Vite with
+`npm run dev -- --host 0.0.0.0` and open the laptop's Wi-Fi IPv4 address on port 5173
+from the phone. Use the Wi-Fi address from ipconfig if Vite lists multiple adapters.
+The browser workflow removes crypto.randomUUID to cover this HTTP preview.
+
 ## Milestone 5 · Internal corrections
 
 Open Outlet details & corrections. Only the inferred BDM can edit or see the correction history. Blank inputs explicitly clear an existing value. Use a pair of decimal coordinates or clear both. Preferred hours are a short free-text scheduling hint. Status, category and credit require a proposal and a reason. Requests remain pending. No approval interface or retailer access exists.
 
-For an isolated phone demo, stop the previous backend first. In a dedicated PowerShell window at the project root set the temporary directories from the setup above. This machine already has the following ignored database. For a fresh clone run ingestion with this variable set.
+For an isolated phone demo, stop the previous backend first. In a dedicated PowerShell window at the project root set the temporary directories from the setup above. The commands below create a separate phone demo database if needed.
 
 ~~~powershell
 $env:BDM_DB="$PWD\.runtime\correction-demo.sqlite3"

@@ -18,3 +18,5 @@ Use My Visits and Plan visit in the UI. Lead with the business change, why it ma
 Use E: temporary files as in README. Run npm run build before tests.browser. Each viewport imports into a temporary database. Never run simulated visit writes against the project database.
 Keep preparation grounded in dated outlet evidence. Do not use classification or category alone as a conversation suggestion. Keep ranking assumptions separate from claims about purchases. Check keyboard focus on start and resume.
 Keep corrections in backend/corrections.py as append-only internal events. Preserve explicit nulls and use the assigned BDM for changes and history. Never send correction data to a retailer. Official proposals do not change effective values.
+
+For submission verification use python run.py from a clean checkout with Python 3.13 and Node 24. backend.review serves dist and API together on localhost port 8765. Keep data/review.sqlite3 ignored and continue using temporary databases for simulated writes.
